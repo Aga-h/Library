@@ -4,13 +4,9 @@ import Link from "next/link";
 import { GalleryHorizontalEnd, ListChecks, Zap } from "lucide-react";
 import { db } from "@/lib/db";
 import { listModules, openSession, toRunningView } from "@/lib/study-service";
-import { currentRun } from "@/lib/vocab-service";
+import { currentRun, nextQuestionView } from "@/lib/vocab-service";
 import SatVocabQuickStart from "@/components/study/SatVocabQuickStart";
-import VocabTest, {
-  type Categories,
-  type CategoryEntry,
-  type QuestionView,
-} from "@/components/study/VocabTest";
+import VocabTest, { type Categories, type CategoryEntry } from "@/components/study/VocabTest";
 
 export default async function SatVocabPage() {
   const now = new Date();
@@ -26,28 +22,7 @@ export default async function SatVocabPage() {
   const answered = questions.filter((q) => q.verdict !== null).length;
 
   // The first unanswered question is the one to show.
-  const next = questions.find((q) => q.verdict === null) ?? null;
-
-  let question: QuestionView | null = null;
-  if (next) {
-    // Option text lives on other words' meanings, so resolve just this question's four.
-    const options = await db.vocabMeaning.findMany({
-      where: { id: { in: next.optionIds } },
-      select: { id: true, text: true },
-    });
-    const byId = new Map(options.map((o) => [o.id, o.text]));
-    const senseCount = await db.vocabMeaning.count({ where: { wordId: next.meaning.wordId } });
-
-    question = {
-      id: next.id,
-      word: next.meaning.word.word,
-      senseOf: senseCount > 1 ? { position: next.meaning.position, total: senseCount } : null,
-      // optionIds is already shuffled; keep that order.
-      options: next.optionIds
-        .filter((id) => byId.has(id))
-        .map((id) => ({ id, text: byId.get(id)! })),
-    };
-  }
+  const question = run ? await nextQuestionView(run.id) : null;
 
   const categories: Categories = { DONE: [], AMBIGUOUS: [], TO_REVIEW: [] };
   for (const q of questions) {
@@ -66,8 +41,8 @@ export default async function SatVocabPage() {
         <div>
           <h2 className="text-2xl font-bold text-gray-900">SAT Vocabulary</h2>
           <p className="text-sm text-gray-500 mt-0.5">
-            One question per meaning. Get it right and file it as Done or Ambiguous; get it wrong
-            and it goes to To Review by itself.
+            One question per meaning. Get it right and it goes to Done; get it wrong and it goes
+            to To Review.
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
@@ -114,6 +89,7 @@ export default async function SatVocabPage() {
         </div>
       ) : (
         <VocabTest
+          key={run?.id ?? "none"}
           question={question}
           answered={answered}
           total={questions.length}

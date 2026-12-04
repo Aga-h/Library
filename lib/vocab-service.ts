@@ -130,26 +130,68 @@ export interface AnswerOutcome {
   correct: boolean;
   correctMeaningId: string;
   verdict: VocabVerdict | null;
+  /** The full test's next unanswered question, so the page can move on without reloading. */
+  next?: QuestionView | null;
+}
+
+/** A question as the page shows it: the word and its four options, in their stored order. */
+export interface QuestionView {
+  id: string;
+  word: string;
+  /** Which sense of the word this asks about, when the word has more than one. */
+  senseOf: { position: number; total: number } | null;
+  options: { id: string; text: string }[];
+}
+
+/** The first unanswered question of a run, ready to show. Null when the run is finished. */
+export async function nextQuestionView(runId: string): Promise<QuestionView | null> {
+  const next = await db.vocabQuestion.findFirst({
+    where: { runId, verdict: null },
+    orderBy: { position: "asc" },
+    include: { meaning: { include: { word: true } } },
+  });
+  if (!next) return null;
+
+  // Option text lives on other words' meanings, so resolve just this question's four.
+  const [options, senseCount] = await Promise.all([
+    db.vocabMeaning.findMany({ where: { id: { in: next.optionIds } }, select: { id: true, text: true } }),
+    db.vocabMeaning.count({ where: { wordId: next.meaning.wordId } }),
+  ]);
+  const byId = new Map(options.map((o) => [o.id, o.text]));
+
+  return {
+    id: next.id,
+    word: next.meaning.word.word,
+    senseOf: senseCount > 1 ? { position: next.meaning.position, total: senseCount } : null,
+    // optionIds is already shuffled; keep that order.
+    options: next.optionIds.filter((id) => byId.has(id)).map((id) => ({ id, text: byId.get(id)! })),
+  };
 }
 
 /**
  * Records the chosen option. A wrong answer goes straight to To Review with no say in the
- * matter; a right one waits for you to call it Done or Ambiguous.
+ * matter. In the full test a right one is filed as Done; in a quick test it stays unfiled.
  */
 export async function answerQuestion(questionId: string, chosenId: string): Promise<AnswerOutcome | null> {
-  const question = await db.vocabQuestion.findUnique({ where: { id: questionId } });
+  const question = await db.vocabQuestion.findUnique({
+    where: { id: questionId },
+    include: { run: { select: { kind: true } } },
+  });
   if (!question) return null;
   if (!question.optionIds.includes(chosenId)) return null;
 
+  const full = question.run.kind === "FULL";
   const correct = chosenId === question.meaningId;
-  const verdict: VocabVerdict | null = correct ? null : "TO_REVIEW";
+  const verdict: VocabVerdict | null = correct ? (full ? "DONE" : null) : "TO_REVIEW";
 
   await db.vocabQuestion.update({
     where: { id: questionId },
     data: { chosenId, verdict, answeredAt: new Date() },
   });
 
-  return { correct, correctMeaningId: question.meaningId, verdict };
+  const outcome: AnswerOutcome = { correct, correctMeaningId: question.meaningId, verdict };
+  if (full) outcome.next = await nextQuestionView(question.runId);
+  return outcome;
 }
 
 /** Files a correctly-answered question as Done or Ambiguous. */

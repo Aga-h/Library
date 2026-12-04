@@ -1,23 +1,16 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, CircleHelp, RotateCcw, X } from "lucide-react";
+import { Check, RotateCcw, X } from "lucide-react";
 import { RUN_LENGTHS } from "@/lib/vocab";
+import type { QuestionView } from "@/lib/vocab-service";
 import { useBringIntoReach } from "@/components/study/useBringIntoReach";
 
-export interface OptionView {
-  id: string;
-  text: string;
-}
+export type { QuestionView };
 
-export interface QuestionView {
-  id: string;
-  word: string;
-  /** Which sense of the word this asks about, when the word has more than one. */
-  senseOf: { position: number; total: number } | null;
-  options: OptionView[];
-}
+/** How long a right answer stays green before the next question takes its place. */
+const CORRECT_PAUSE_MS = 450;
 
 export interface CategoryEntry {
   questionId: string;
@@ -34,13 +27,19 @@ export interface Categories {
 interface Outcome {
   correct: boolean;
   correctMeaningId: string;
+  next: QuestionView | null;
 }
 
+/**
+ * The full test. It moves through the run on its own: each answer comes back with the next
+ * question, so a right answer is filed as Done and replaced without reloading the page. The page
+ * remounts it (keyed on the run) when a new run starts.
+ */
 export default function VocabTest({
-  question,
-  answered,
+  question: firstQuestion,
+  answered: answeredBefore,
   total,
-  categories,
+  categories: categoriesBefore,
   meaningCount,
 }: {
   question: QuestionView | null;
@@ -53,6 +52,10 @@ export default function VocabTest({
   const router = useRouter();
   const [, startTransition] = useTransition();
   const [busy, setBusy] = useState(false);
+  const [question, setQuestion] = useState(firstQuestion);
+  const [answered, setAnswered] = useState(answeredBefore);
+  const [categories, setCategories] = useState(categoriesBefore);
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
@@ -74,24 +77,42 @@ export default function VocabTest({
     return res.json();
   }
 
+  useEffect(() => () => {
+    if (advanceTimer.current) clearTimeout(advanceTimer.current);
+  }, []);
+
   async function choose(optionId: string) {
-    if (!question || outcome) return;
+    if (!question || outcome || busy) return;
     setBusy(true);
     setPicked(optionId);
-    const result = await post(`/api/study/vocab/questions/${question.id}/answer`, { chosenId: optionId });
-    if (result) setOutcome(result);
-    else setPicked(null);
+    const result: Outcome | null = await post(`/api/study/vocab/questions/${question.id}/answer`, {
+      chosenId: optionId,
+    });
     setBusy(false);
+    if (!result) {
+      setPicked(null);
+      return;
+    }
+
+    setOutcome(result);
+    setAnswered((n) => n + 1);
+    const entry: CategoryEntry = {
+      questionId: question.id,
+      word: question.word,
+      meaning: question.options.find((o) => o.id === result.correctMeaningId)?.text ?? "",
+    };
+    setCategories((c) =>
+      result.correct ? { ...c, DONE: [...c.DONE, entry] } : { ...c, TO_REVIEW: [...c.TO_REVIEW, entry] },
+    );
+    // A right answer needs nothing from you: a moment of green, then the next one.
+    if (result.correct) advanceTimer.current = setTimeout(() => advance(result.next), CORRECT_PAUSE_MS);
   }
 
-  async function next(verdict?: "DONE" | "AMBIGUOUS") {
-    if (!question) return;
-    setBusy(true);
-    if (verdict) await post(`/api/study/vocab/questions/${question.id}/verdict`, { verdict });
+  function advance(nextQuestion: QuestionView | null) {
+    advanceTimer.current = null;
+    setQuestion(nextQuestion);
     setPicked(null);
     setOutcome(null);
-    startTransition(() => router.refresh());
-    setBusy(false);
   }
 
   async function restart() {
@@ -104,8 +125,8 @@ export default function VocabTest({
   }
 
   const finished = total > 0 && answered >= total;
-  // Once answered, Done / Ambiguous / Next are the thumb's next stop on a phone.
-  const after = useBringIntoReach<HTMLDivElement>(outcome);
+  // After a wrong answer, Next is the thumb's next stop on a phone.
+  const after = useBringIntoReach<HTMLDivElement>(outcome && !outcome.correct ? outcome : null);
 
   // The offered lengths, capped at the list, with the whole list always last.
   const lengthChoices = [...new Set([...RUN_LENGTHS.filter((n) => n < meaningCount), meaningCount])];
@@ -180,7 +201,9 @@ export default function VocabTest({
               const reveal = outcome !== null;
 
               let tone = "border-gray-200 hover:border-gray-400 hover:bg-gray-50";
-              if (reveal && isAnswer) tone = "border-emerald-400 bg-emerald-50";
+              // Picked and waiting on the server: show the tap landed.
+              if (!reveal && isPicked) tone = "border-sky-400 bg-sky-50";
+              else if (reveal && isAnswer) tone = "border-emerald-400 bg-emerald-50";
               else if (reveal && isPicked) tone = "border-red-300 bg-red-50";
               else if (reveal) tone = "border-gray-100 opacity-60";
 
@@ -205,35 +228,16 @@ export default function VocabTest({
           {outcome && (
             <div ref={after} className="scroll-mt-20 scroll-mb-4 mt-5 pt-5 border-t border-gray-100">
               {outcome.correct ? (
-                <>
-                  <p className="text-sm font-semibold text-emerald-700 mb-3">
-                    Correct — how well do you know it?
-                  </p>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <button
-                      onClick={() => next("DONE")}
-                      disabled={busy}
-                      className="flex items-center gap-2 bg-emerald-600 text-white px-4 py-2.5 max-sm:flex-1 max-sm:justify-center max-sm:py-3 rounded-lg text-sm font-semibold hover:bg-emerald-700 disabled:opacity-50 transition-colors"
-                    >
-                      <Check className="w-4 h-4" /> Done
-                    </button>
-                    <button
-                      onClick={() => next("AMBIGUOUS")}
-                      disabled={busy}
-                      className="flex items-center gap-2 bg-amber-500 text-white px-4 py-2.5 max-sm:flex-1 max-sm:justify-center max-sm:py-3 rounded-lg text-sm font-semibold hover:bg-amber-600 disabled:opacity-50 transition-colors"
-                    >
-                      <CircleHelp className="w-4 h-4" /> Ambiguous
-                    </button>
-                  </div>
-                </>
+                <p className="text-sm font-semibold text-emerald-700 flex items-center gap-1.5">
+                  <Check className="w-4 h-4" /> Correct — filed under Done.
+                </p>
               ) : (
                 <>
                   <p className="text-sm font-semibold text-red-700 mb-3">
                     Not quite — filed under To Review.
                   </p>
                   <button
-                    onClick={() => next()}
-                    disabled={busy}
+                    onClick={() => advance(outcome.next)}
                     className="bg-gray-900 text-white px-4 py-2.5 max-sm:w-full max-sm:py-3 rounded-lg text-sm font-semibold hover:bg-gray-700 disabled:opacity-50 transition-colors"
                   >
                     Next question
@@ -254,10 +258,14 @@ export default function VocabTest({
         </div>
       )}
 
-      {/* The categories */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 max-sm:order-2">
+      {/* The categories. Ambiguous is no longer asked for; it shows only for a run that has some. */}
+      <div
+        className={`grid grid-cols-1 gap-4 max-sm:order-2 ${categories.AMBIGUOUS.length > 0 ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}
+      >
         <CategoryList title="Done" entries={categories.DONE} tone="emerald" />
-        <CategoryList title="Ambiguous" entries={categories.AMBIGUOUS} tone="amber" />
+        {categories.AMBIGUOUS.length > 0 && (
+          <CategoryList title="Ambiguous" entries={categories.AMBIGUOUS} tone="amber" />
+        )}
         <CategoryList title="To Review" entries={categories.TO_REVIEW} tone="red" />
       </div>
     </div>
