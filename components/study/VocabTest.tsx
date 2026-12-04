@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, RotateCcw, X } from "lucide-react";
-import { RUN_LENGTHS } from "@/lib/vocab";
+import { Check, Copy, Download, RotateCcw, X } from "lucide-react";
+import { formatWordList, RUN_LENGTHS } from "@/lib/vocab";
 import type { QuestionView } from "@/lib/vocab-service";
 import { useBringIntoReach } from "@/components/study/useBringIntoReach";
 
@@ -266,7 +266,7 @@ export default function VocabTest({
         {categories.AMBIGUOUS.length > 0 && (
           <CategoryList title="Ambiguous" entries={categories.AMBIGUOUS} tone="amber" />
         )}
-        <CategoryList title="To Review" entries={categories.TO_REVIEW} tone="red" />
+        <CategoryList title="To Review" entries={categories.TO_REVIEW} tone="red" exportAs="to-review" />
       </div>
     </div>
   );
@@ -282,17 +282,63 @@ function CategoryList({
   title,
   entries,
   tone,
+  exportAs,
 }: {
   title: string;
   entries: CategoryEntry[];
   tone: keyof typeof TONES;
+  /** Offer the list as a word list (copy, or a .txt named after this). */
+  exportAs?: string;
 }) {
   const style = TONES[tone];
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(formatWordList(entries));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // No clipboard (an insecure page, or permission refused): the download still works.
+    }
+  }
+
+  function download() {
+    const blob = new Blob([formatWordList(entries) + "\n"], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${exportAs}-${new Date().toISOString().slice(0, 10)}.txt`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
     <section className="bg-white border border-gray-200 rounded-xl overflow-hidden">
       <div className={`flex items-center justify-between gap-2 px-4 py-2.5 border-b ${style.head}`}>
         <span className="text-sm font-semibold">{title}</span>
-        <span className="text-xs tabular-nums">{entries.length}</span>
+        <span className="flex items-center gap-1">
+          {exportAs && entries.length > 0 && (
+            <>
+              <button
+                onClick={copy}
+                title="Copy as a word list"
+                className="flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-md hover:bg-white/60 transition-colors"
+              >
+                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? "Copied" : "Copy"}
+              </button>
+              <button
+                onClick={download}
+                title="Download as a word list (.txt)"
+                className="flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-md hover:bg-white/60 transition-colors"
+              >
+                <Download className="w-3.5 h-3.5" /> .txt
+              </button>
+            </>
+          )}
+          <span className="text-xs tabular-nums ml-1">{entries.length}</span>
+        </span>
       </div>
       {entries.length === 0 ? (
         <p className="px-4 py-4 text-sm text-gray-400">Nothing here yet.</p>

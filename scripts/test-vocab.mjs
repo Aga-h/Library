@@ -2,7 +2,7 @@
 // correct answer. Both are pure, and both decide whether the test is right or quietly wrong.
 //
 // Run: node --experimental-strip-types scripts/test-vocab.mjs
-import { parseWordList, buildQuestions, shuffle, OPTIONS_PER_QUESTION } from "../lib/vocab.ts";
+import { parseWordList, formatWordList, buildQuestions, shuffle, OPTIONS_PER_QUESTION } from "../lib/vocab.ts";
 import { SAT_VOCAB_LIST, SAT_VOCAB_WORD_COUNT } from "../lib/sat-vocab-list.ts";
 
 let pass = 0;
@@ -181,6 +181,22 @@ ok(builtin.words.every((w) => !/[\s,;]/.test(w.word)), "no built-in word token s
 ok(builtin.words.every((w) => w.meanings.every((m) => m.length > 1)), "no built-in meaning is a stray fragment");
 const builtinWords = builtin.words.map((w) => w.word.toLowerCase());
 eq(new Set(builtinWords).size, builtinWords.length, "no word appears twice in the built-in list");
+
+// ── exporting a list ─────────────────────────────────────────────────────────
+const exported = formatWordList([
+  { word: "abide", meaning: "to put up with" },
+  { word: "abate", meaning: "to reduce, lessen" },
+  { word: "abide", meaning: "to remain" },
+  { word: "abide", meaning: "to remain" },
+]);
+eq(exported, "abide - 1. to put up with; 2. to remain\nabate - to reduce, lessen", "export groups a word's senses, keeps order, drops repeats");
+eq(parseWordList(exported).words, [
+  { word: "abide", meanings: ["to put up with", "to remain"] },
+  { word: "abate", meanings: ["to reduce, lessen"] },
+], "an exported list reads back as the same words and meanings");
+const builtinBack = parseWordList(formatWordList(builtin.words.flatMap((w) => w.meanings.map((meaning) => ({ word: w.word, meaning })))));
+eq(builtinBack.words, builtin.words, "the whole built-in list survives export and re-reading");
+eq(formatWordList([]), "", "nothing to export is an empty list");
 
 if (failures.length) {
   console.error(`${pass} passed, ${failures.length} failed\n`);

@@ -96,6 +96,25 @@ function splitMeanings(rest: string): string[] {
   return out;
 }
 
+/**
+ * Writes words back out in the list format parseWordList reads, the built-in list's style:
+ * "word - meaning", or "word - 1. one; 2. two" for several senses. A word listed more than once
+ * becomes one line, its meanings in the order they came. Read-only: it saves nothing.
+ */
+export function formatWordList(entries: { word: string; meaning: string }[]): string {
+  const byWord = new Map<string, string[]>();
+  for (const { word, meaning } of entries) {
+    const meanings = byWord.get(word) ?? [];
+    if (!meanings.includes(meaning)) meanings.push(meaning);
+    byWord.set(word, meanings);
+  }
+  return [...byWord]
+    .map(([word, meanings]) =>
+      `${word} - ${meanings.length === 1 ? meanings[0] : meanings.map((m, i) => `${i + 1}. ${m}`).join("; ")}`,
+    )
+    .join("\n");
+}
+
 // ─── Building the test ───────────────────────────────────────────────────────
 
 export const OPTIONS_PER_QUESTION = 4;
