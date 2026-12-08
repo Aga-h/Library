@@ -357,7 +357,7 @@
       links, backup, tr-TR ₺ like Finances; open before the routine starts), the schedule rows
       with what to buy. Tick keys unchanged (none stored yet: starts 14 Dec). test-skin-care
       rewritten to the new tables (11,659 checks). Checked in Chromium 1180/390 (weeks 1, 3, 5, 7,
-      9, 11 and the portal on 14 Dec). No migration.
+      9, 11 and the portal on 14 Dec). No migration. On `main` (4fc8866), deployed.
 
 - [x] **Portal day: wash loads and weekly study goals** (user, 2026-12-08, iPad screenshot of the
       portal: "bu takvim yerinde ilk atılabilecek çamaşır grupları olabilir, en altta haftalık ders
