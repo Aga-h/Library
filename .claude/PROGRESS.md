@@ -354,7 +354,7 @@
       balanceDay guarded); no water goal → November's 2.5/3 L carried over. test-meal-plan: the
       ±50-of-target rule is Oct/Nov's only; December checks its budget rows, shake timing, SEK,
       snack days. Checked in Chromium 1180/390 (8, 9, 12, 29 Dec; Nov at-home still shows; portal);
-      tick round-trip on 8 Dec. No migration.
+      tick round-trip on 8 Dec. No migration. On `main` (d6f9dfe), deployed.
       *Not done, worth knowing:* December rows carry no per-dish kcal, so "ate more" on a December
       day can only trim the 11:00 fruit (Tue/Thu) — the soup/side trims key on menu brackets. Skips
       still rebalance with add-ons.
