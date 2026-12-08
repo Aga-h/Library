@@ -24,7 +24,7 @@
       and flashcards: ticks of all three kinds survive reload and show on their own pages, a tick
       after a skip carries Diet's add-on, a 500 undoes, day arrows and Today, a day ahead has no
       skin boxes, the portal loads with StudyTask/VocabReview/SkinCareCheck/MealCheck missing.
-      No new tables. Lint, typecheck, `npm test`.
+      No new tables. Lint, typecheck, `npm test`. On `main`; Vercel deploy succeeded.
 - [x] **Self Care → Skin Care tab** (user, 2026-12-08: "self care in icine bir skin care kismi
       eklenicek", from "Agah'ın Cilt Bakım Rutini", 8 Dec 2026). Owner's choices: week 1 starts
       **Mon 14 Dec 2026** (`ROUTINE_START`), and steps are **ticked** per day. `/self-care/skin-care`,
