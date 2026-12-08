@@ -519,7 +519,7 @@ selectable, but no longer updated or checked. New work is built and checked in S
 
 ```
 app/
-  (portal)          app/page.tsx — the four section cards
+  (portal)          app/page.tsx — Exchange, the day's to-dos from every section (`/?day=`), the section cards
   library/…         eight media types, each list / detail / edit / new
   self-care/…       the day's meals from the diet plan (/self-care, installable as "Diet", works offline); skin-care/ the day's routine, ticked off; wardrobe/… garments and wash loads
   finances/…        month view, plus /log (installable PWA)
@@ -562,6 +562,7 @@ scriptable/             the phone widgets (Diet, Water) for the Scriptable app, 
 | `stats.ts` | The fourteen stats and their presentation |
 | `shopping.ts` / `shopping-service.ts` | Shop addresses, names from domains, categories, line codes and colours / categories in use |
 | `wash-calculator.ts` | Care labels → machine settings |
+| `agenda-service.ts` | The portal's day: study tasks due (+ overdue on today), the diet day's marks, skin care ticks, and on today the flashcards due and garments to wash. Each part reads alone; a missing table hides or freezes only that part. Ticking in `components/agenda/DayAgenda.tsx` goes through each section's own API |
 | `skin-care.ts` / `skin-care-service.ts` | The skin care routine, transcribed from the user's document: its steps, the weekly evening plan (SA / retinoid / empty) counted in weeks from `ROUTINE_START`, the products and the rest of its reference; `npm test` holds it to the routine's rules / a day's ticked steps, null until migration 044 has run |
 | `meal-plan.ts` / `meal-plans/*.ts` / `meal-plan-service.ts` | The diet plan's shape, which plan covers a day, how a tick names a meal and what the ticked meals add up to / one file per month, transcribed from the user's plan (a new month is a new file added to `MEAL_PLANS`; `npm test` checks its sums) / a day's ticks and water entries, null until migration 038 has run |
 | `finances.ts` / `finances-utils.ts` | Month maths and carryover |

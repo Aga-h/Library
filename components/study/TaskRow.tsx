@@ -6,7 +6,7 @@ import {
   formatInstantDay, type StudyLabel, type StudyTask,
 } from "@/lib/study-tasks";
 
-const TONE = {
+export const TONE = {
   overdue: "text-red-600 font-semibold",
   today: "text-sky-800 font-semibold",
   soon: "text-gray-800",

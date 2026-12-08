@@ -3,6 +3,7 @@
 import type { Prisma, VocabCardState } from "@prisma/client";
 import { db } from "@/lib/db";
 import { shuffle } from "@/lib/vocab";
+import { isMissingColumn, isMissingTable } from "@/lib/prisma-errors";
 import {
   answer, intervalLabels, nextCard, studyDay, studyDayStart, summarise,
   type CardSchedule, type Limits, type QueueSummary, type Rating,
@@ -49,6 +50,26 @@ async function dayCounts(now: Date) {
   });
   const count = (s: VocabCardState) => rows.find((r) => r.stateBefore === s)?._count._all ?? 0;
   return { newToday: count("NEW"), reviewsToday: count("REVIEW"), answeredToday: rows.reduce((n, r) => n + r._count._all, 0) };
+}
+
+/**
+ * Today's three numbers on the deck — new, learning, to review — for the portal's day. Unlike
+ * deck() it makes no missing cards, so reading it changes nothing. Null until migration 034 has
+ * run, and while no card has ever been answered: the flashcards aren't in use.
+ */
+export async function flashcardsToday(now: Date = new Date()): Promise<QueueSummary | null> {
+  try {
+    if (!(await db.vocabReview.findFirst({ select: { id: true } }))) return null;
+    const [cards, counts, limits] = await Promise.all([
+      db.vocabCard.findMany({ select: { id: true, state: true, due: true, newOrder: true } }),
+      dayCounts(now),
+      flashLimits(),
+    ]);
+    return summarise(cards, counts, limits, now);
+  } catch (e) {
+    if (isMissingTable(e) || isMissingColumn(e)) return null;
+    throw e;
+  }
 }
 
 export interface CardView {

@@ -4,12 +4,13 @@
 
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
-import { fromKey, isDateKey, toKey } from "@/lib/dates";
+import { fromKey, isDateKey, toKey, type DateKey } from "@/lib/dates";
 import { isMissingTable, isNotFound, isUniqueViolation } from "@/lib/prisma-errors";
 import {
   nextColor,
   nextCompletedAt,
   nextDeadline,
+  sortTasks,
   type LabelRef,
   type StudyLabel,
   type StudyTask,
@@ -104,6 +105,27 @@ export async function loadPlanner(): Promise<PlannerSnapshot | null> {
       subjects: subjects.map(toLabel),
       categories: categories.map(toLabel),
     };
+  } catch (error) {
+    if (isMissingTable(error)) return null;
+    throw error;
+  }
+}
+
+/**
+ * The tasks due on `day` and, when it is today, every open task already past its date: the
+ * portal's day. Sorted by deadline. Null until migration 039 has run.
+ */
+export async function dayTasks(day: DateKey, today: DateKey): Promise<{ tasks: StudyTask[]; subjects: StudyLabel[] } | null> {
+  const due = { dueDate: fromKey(day) };
+  try {
+    const [tasks, subjects] = await Promise.all([
+      db.studyTask.findMany({
+        where: day === today ? { OR: [due, { dueDate: { lt: fromKey(day) }, status: { not: "COMPLETED" } }] } : due,
+        include: taskInclude,
+      }),
+      db.studySubject.findMany({ orderBy: { name: "asc" } }),
+    ]);
+    return { tasks: sortTasks(tasks.map((row) => toTask(row)), "deadline"), subjects: subjects.map(toLabel) };
   } catch (error) {
     if (isMissingTable(error)) return null;
     throw error;

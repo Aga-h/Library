@@ -5,6 +5,9 @@ import { BookMarked, HeartPulse, Wallet, GraduationCap, ShoppingBag, ArrowRight 
 import ThemePicker from "@/components/ui/ThemePicker";
 import MediaExchange from "@/components/exchange/MediaExchange";
 import { exchangeState } from "@/lib/media-share-service";
+import DayAgenda from "@/components/agenda/DayAgenda";
+import { agenda } from "@/lib/agenda-service";
+import { clockKey, isDateKey, todayKey, type DateKey } from "@/lib/dates";
 
 const SECTIONS = [
   {
@@ -19,7 +22,7 @@ const SECTIONS = [
   {
     href: "/self-care",
     label: "Self Care",
-    description: "Today's meal plan, and the wardrobe's washing calculator",
+    description: "Today's meal plan, the skin care routine, and the wardrobe's washing calculator",
     icon: HeartPulse,
     color: "from-emerald-50 to-teal-50 border-emerald-200",
     iconColor: "text-emerald-600",
@@ -63,8 +66,11 @@ const SECTIONS = [
   },
 ];
 
-export default async function PortalPage() {
-  const exchange = await exchangeState();
+export default async function PortalPage({ searchParams }: { searchParams: Promise<{ day?: string }> }) {
+  const today = todayKey();
+  const { day: raw } = await searchParams;
+  const day: DateKey = raw && isDateKey(raw) ? raw : today;
+  const [exchange, dayAgenda] = await Promise.all([exchangeState(), agenda(day, today)]);
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
@@ -73,14 +79,20 @@ export default async function PortalPage() {
         <p className="text-sm text-gray-500 mt-0.5">Your personal hub</p>
       </header>
 
-      <main className="flex-1 p-4 sm:p-8">
+      {/* One column, the day's to-dos after Exchange; from xl the day stands in the right-hand column.
+          The last row is flexible so a long day there never pushes the left-hand rows apart. */}
+      <main className="flex-1 p-4 sm:p-8 grid grid-cols-1 content-start gap-8 xl:grid-cols-[minmax(0,56rem)_minmax(18rem,26rem)] xl:grid-rows-[auto_auto_auto_1fr]">
         {/* First, so what a friend sent and its timer are the reminder every visit opens on. */}
-        <section className="max-w-4xl mb-8">
+        <section className="max-w-4xl min-w-0">
           <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Exchange</h2>
           <MediaExchange state={exchange} now={new Date().toISOString()} />
         </section>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl">
+        <div className="max-w-4xl min-w-0 xl:col-start-2 xl:row-start-1 xl:row-span-4">
+          <DayAgenda key={day} agenda={dayAgenda} clock={clockKey()} />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl min-w-0 content-start xl:col-start-1">
           {SECTIONS.map((section) => {
             const Icon = section.icon;
             return section.available ? (
@@ -106,7 +118,7 @@ export default async function PortalPage() {
           })}
         </div>
 
-        <section className="max-w-4xl mt-12">
+        <section className="max-w-4xl min-w-0 mt-4 xl:col-start-1">
           <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Look</h2>
           <ThemePicker />
         </section>
