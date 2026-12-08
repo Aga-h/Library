@@ -28,7 +28,9 @@
       unknown fibres reported. `scripts/test-wash.mjs`: the guide's cases plus 842,400 combinations
       (form × fibres × names) held to the never-break rules; deliberately broken caps fail it.
       Not covered (no form field — would need a migration): bleach and iron symbols, soil level,
-      lint shedders vs attractors beyond towels. On `claude/wardrobe-algorithm-dev-ulmyxw`; merging to
+      lint shedders vs attractors beyond towels. Checked in Chromium (Soft Club, 1180 + 390) against
+      Postgres with 17 seeded garments: list, loads, 8 detail pages; no console errors, no sideways
+      scroll. On `claude/wardrobe-algorithm-dev-ulmyxw`; merging to
       `main` waits for the user's OK.
 - [x] **GPA: announced vs predicted marks** (user, 2026-11-12: "I mix up my predictions and announced
       results"). Each mark box has an "announced" checkbox; a ticked mark's field turns green (Soft
