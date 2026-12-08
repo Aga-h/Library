@@ -21,7 +21,10 @@
       (`planWashLoads`): same method, colour group, temperature and programme class; settings safe
       for every garment; "air dry, not the dryer" list. The dryer's minutes estimate was dropped (it
       can't be known). `scripts/test-wash.mjs`: real labels and garments plus every form combination
-      (648,000) held to the never-break rules; a deliberately broken cap fails it.
+      (648,000) held to the never-break rules; a deliberately broken cap fails it. Checked in
+      Chromium (Soft Club, 1180 + 390) against Postgres with 14 seeded garments: list, loads and six
+      detail pages (wool, dry clean, leather, silk, unknown fabric), no console errors, no sideways
+      scroll. On `claude/wardrobe-algorithm-dev-ulmyxw`; merging to `main` waits for the user's OK.
 
 - [x] **GPA: announced vs predicted marks** (user, 2026-11-12: "I mix up my predictions and announced
       results"). Each mark box has an "announced" checkbox; a ticked mark's field turns green (Soft
