@@ -344,6 +344,13 @@
 
 ## Next
 
+- [ ] **December diet plan** (user, 2026-12-08: "Aralık Beslenme Planı", "diet icin"): 8–31 Dec
+      into `lib/meal-plans/2026-12.ts`, registered in `MEAL_PLANS`. No breakfast; gym Mon/Wed/Fri
+      ~1,935, rest weekday ~1,810, weekend ~1,765 (the plan's budget table); 29–30 Dec 300 ml SEK.
+      The plan has no at-home day → `MealPlan.home` becomes optional; no water goal → November's
+      carried over. Tests scoped (Dec gym days are 65 under the 2,000 target by the plan's own
+      table). No migration.
+
 - [x] **Media exchange: a queue, and three times the time** (user, 2026-11-11: "birden fazla
       gonderebilelim, siraya girsin; timer 3 katı her şey için; ekranda en son gönderilen ilk;
       hepsinin süresi aynı anda çalışsın"). One-open rule gone from send and inbox (50 unfinished
