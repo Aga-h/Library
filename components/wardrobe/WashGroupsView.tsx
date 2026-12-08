@@ -1,8 +1,5 @@
 import Link from "next/link";
-
-const TEMP_MAP: Record<string, number> = { COLD: 20, W30: 30, W40: 40, W60: 60, W90: 90 };
-const SPIN_RANK: Record<string, number> = { NONE: 0, REDUCED: 1, NORMAL: 2 };
-const SPIN_LABEL: Record<string, string> = { NONE: "No spin", REDUCED: "Reduced spin", NORMAL: "Normal spin" };
+import { planWashLoads, washUrgency } from "@/lib/wash-calculator";
 
 const COLOR_LABELS: Record<string, string> = {
   WHITE: "White", LIGHT: "Light colours", DARK: "Dark colours", VIVID: "Vivid colours", MIXED: "Mixed / unsorted",
@@ -10,7 +7,6 @@ const COLOR_LABELS: Record<string, string> = {
 const METHOD_LABELS: Record<string, string> = {
   MACHINE: "Machine wash", HAND: "Hand wash", DRY_CLEAN: "Dry clean",
 };
-const CYCLE_LABELS: Record<string, string> = { NORMAL: "Normal cycle", GENTLE: "Gentle cycle" };
 
 // The garments' real colours, so fixed values rather than the theme's grays: on a dark look
 // "gray-700" is a light gray, which would show dark clothes as light.
@@ -30,58 +26,17 @@ const TYPE_LABELS: Record<string, string> = {
 
 interface Garment {
   id: string; name: string; type: string; brand: string | null;
-  colorGroup: string; washMethod: string; maxTemp: string;
-  washCycle: string; spinLevel: string; wornCount: number;
+  colorGroup: string; materials: string; washMethod: string; maxTemp: string;
+  washCycle: string; spinLevel: string; dryMethod: string; wornCount: number;
 }
 
-interface WashGroup {
-  key: string;
-  colorGroup: string;
-  washMethod: string;
-  washCycle: string;
-  safeTemp: number;
-  safeSpin: string;
-  items: Garment[];
-  needsWashCount: number;
-}
-
-function groupGarments(garments: Garment[]): WashGroup[] {
-  const map = new Map<string, WashGroup>();
-
-  for (const g of garments) {
-    if (g.washMethod === "DO_NOT_WASH") continue;
-    const key = `${g.colorGroup}__${g.washMethod}__${g.washCycle}`;
-    const existing = map.get(key);
-    const temp = TEMP_MAP[g.maxTemp] ?? 40;
-    const needsWash = g.wornCount > 0 ? 1 : 0;
-
-    if (!existing) {
-      map.set(key, {
-        key, colorGroup: g.colorGroup, washMethod: g.washMethod,
-        washCycle: g.washCycle, safeTemp: temp, safeSpin: g.spinLevel,
-        items: [g], needsWashCount: needsWash,
-      });
-    } else {
-      existing.items.push(g);
-      existing.safeTemp = Math.min(existing.safeTemp, temp);
-      existing.needsWashCount += needsWash;
-      // Use lowest spin
-      if (SPIN_RANK[g.spinLevel] < SPIN_RANK[existing.safeSpin]) {
-        existing.safeSpin = g.spinLevel;
-      }
-    }
-  }
-
-  // Sort: groups with most urgent items first
-  return Array.from(map.values()).sort((a, b) => b.needsWashCount - a.needsWashCount);
-}
-
-function urgencyBadge(type: string, wornCount: number) {
-  const base = type === "UNDERWEAR" || type === "SOCKS";
-  if (wornCount === 0) return { label: "Clean", cls: "bg-green-50 text-green-700 border-green-200" };
-  if (base || wornCount >= 5) return { label: "Wash now", cls: "bg-red-50 text-red-700 border-red-200" };
-  if (wornCount >= 3) return { label: `${wornCount} wears`, cls: "bg-amber-50 text-amber-700 border-amber-200" };
-  return { label: `${wornCount} wear${wornCount > 1 ? "s" : ""}`, cls: "bg-gray-50 text-gray-500 border-gray-200" };
+function urgencyBadge(g: Garment) {
+  const { urgency } = washUrgency(g);
+  if (urgency === "fresh") return { label: "Clean", cls: "bg-green-50 text-green-700 border-green-200" };
+  if (urgency === "wash_now") return { label: g.washMethod === "DRY_CLEAN" ? "Clean now" : "Wash now", cls: "bg-red-50 text-red-700 border-red-200" };
+  const wears = `${g.wornCount} wear${g.wornCount > 1 ? "s" : ""}`;
+  if (urgency === "wash_soon") return { label: wears, cls: "bg-amber-50 text-amber-700 border-amber-200" };
+  return { label: wears, cls: "bg-gray-50 text-gray-500 border-gray-200" };
 }
 
 /** One of a group's wash settings, kept on a line with the "·" before it when the line wraps. */
@@ -95,9 +50,9 @@ function Setting({ children }: { children: React.ReactNode }) {
 }
 
 export default function WashGroupsView({ garments }: { garments: Garment[] }) {
-  const groups = groupGarments(garments);
+  const loads = planWashLoads(garments);
 
-  if (groups.length === 0) {
+  if (loads.length === 0) {
     return (
       <p className="text-sm text-gray-400 py-12 text-center">
         No washable garments yet — add some items first.
@@ -107,59 +62,66 @@ export default function WashGroupsView({ garments }: { garments: Garment[] }) {
 
   return (
     <div className="space-y-4">
-      {groups.map((group) => (
-        <div key={group.key} className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-          {/* Group header */}
-          <div className="px-4 sm:px-5 py-4 bg-gray-50 border-b border-gray-100 flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-start max-sm:gap-3">
-            <div className="flex items-center gap-x-2 gap-y-1 sm:gap-3 flex-wrap">
-              <span className={`w-4 h-4 rounded-full flex-shrink-0 inline-block ${COLOR_SWATCH[group.colorGroup]}`} />
-              <span className="font-semibold text-gray-800 text-sm">{COLOR_LABELS[group.colorGroup]}</span>
-              <Setting>{METHOD_LABELS[group.washMethod]}</Setting>
-              <Setting>{CYCLE_LABELS[group.washCycle]}</Setting>
-              <Setting>{group.safeTemp}°C max</Setting>
-              <Setting>{SPIN_LABEL[group.safeSpin]}</Setting>
+      {loads.map((load) => (
+        <div key={load.key} className="bg-white border border-gray-200 rounded-xl overflow-hidden">
+          {/* Load header: settings safe for every garment in it */}
+          <div className="px-4 sm:px-5 py-4 bg-gray-50 border-b border-gray-100 space-y-2">
+            <div className="flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-start max-sm:gap-3">
+              <div className="flex items-center gap-x-2 gap-y-1 sm:gap-3 flex-wrap">
+                {load.colorGroup && <span className={`w-4 h-4 rounded-full flex-shrink-0 inline-block ${COLOR_SWATCH[load.colorGroup]}`} />}
+                <span className="font-semibold text-gray-800 text-sm">{load.colorGroup ? COLOR_LABELS[load.colorGroup] : "Dry cleaning"}</span>
+                {load.method !== "DRY_CLEAN" && <Setting>{METHOD_LABELS[load.method]}</Setting>}
+                {load.method === "MACHINE" && <Setting>{load.cycle}</Setting>}
+                {load.temperature !== null && <Setting>{load.temperature}°C</Setting>}
+                {load.method === "MACHINE" && <Setting>{load.spinRPM ? `${load.spinRPM} rpm` : "No spin"}</Setting>}
+              </div>
+              <div className="flex-shrink-0">
+                {load.dueCount > 0 ? (
+                  <span className="text-xs font-semibold bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 rounded-full">
+                    {load.dueCount} of {load.items.length} due
+                  </span>
+                ) : (
+                  <span className="text-xs font-semibold bg-green-50 text-green-700 border border-green-200 px-2.5 py-1 rounded-full">
+                    Nothing due
+                  </span>
+                )}
+              </div>
             </div>
-            <div className="flex-shrink-0">
-              {group.needsWashCount > 0 ? (
-                <span className="text-xs font-semibold bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 rounded-full">
-                  {group.needsWashCount} of {group.items.length} need washing
-                </span>
-              ) : (
-                <span className="text-xs font-semibold bg-green-50 text-green-700 border border-green-200 px-2.5 py-1 rounded-full">
-                  All clean
-                </span>
-              )}
-            </div>
+            {load.airDry.length > 0 && (
+              <p className="text-xs text-gray-500 break-words">
+                {load.airDry.length === load.items.length
+                  ? "Air dry all of these — none go in the dryer"
+                  : `Air dry, not the dryer: ${load.airDry.map((g) => g.name).join(", ")}`}
+              </p>
+            )}
           </div>
 
           {/* Item list */}
           <ul className="divide-y divide-gray-50">
-            {group.items
-              .sort((a, b) => b.wornCount - a.wornCount)
-              .map((item) => {
-                const badge = urgencyBadge(item.type, item.wornCount);
-                return (
-                  <li key={item.id}>
-                    <Link
-                      href={`/self-care/wardrobe/${item.id}`}
-                      className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 hover:bg-gray-50 transition-colors"
-                    >
-                      <div className="min-w-0 break-words">
-                        <span className="text-sm font-medium text-gray-800">{item.name}</span>
-                        {/* A wrapping row breaks before a "·", never after it: <wbr> inside the
-                            span (so the margin stays at the end of the line above), &nbsp; after. */}
-                        {item.brand && <span className="text-xs text-gray-400 ml-1.5"><wbr />·&nbsp;{item.brand}</span>}
-                        <span className="text-xs text-gray-400 ml-1.5">
-                          <wbr />·&nbsp;{TYPE_LABELS[item.type] ?? item.type}
-                        </span>
-                      </div>
-                      <span className={`flex-shrink-0 whitespace-nowrap text-xs font-semibold border px-2 py-0.5 rounded-full ${badge.cls}`}>
-                        {badge.label}
+            {load.items.map((item) => {
+              const badge = urgencyBadge(item);
+              return (
+                <li key={item.id}>
+                  <Link
+                    href={`/self-care/wardrobe/${item.id}`}
+                    className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 hover:bg-gray-50 transition-colors"
+                  >
+                    <div className="min-w-0 break-words">
+                      <span className="text-sm font-medium text-gray-800">{item.name}</span>
+                      {/* A wrapping row breaks before a "·", never after it: <wbr> inside the
+                          span (so the margin stays at the end of the line above), &nbsp; after. */}
+                      {item.brand && <span className="text-xs text-gray-400 ml-1.5"><wbr />·&nbsp;{item.brand}</span>}
+                      <span className="text-xs text-gray-400 ml-1.5">
+                        <wbr />·&nbsp;{TYPE_LABELS[item.type] ?? item.type}
                       </span>
-                    </Link>
-                  </li>
-                );
-              })}
+                    </div>
+                    <span className={`flex-shrink-0 whitespace-nowrap text-xs font-semibold border px-2 py-0.5 rounded-full ${badge.cls}`}>
+                      {badge.label}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         </div>
       ))}

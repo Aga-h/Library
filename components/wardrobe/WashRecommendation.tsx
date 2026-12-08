@@ -1,4 +1,4 @@
-import { Thermometer, Wind, Droplets, Info, CheckCircle, XCircle } from "lucide-react";
+import { Thermometer, Wind, Droplets, Info, CheckCircle, XCircle, AlertTriangle } from "lucide-react";
 import type { WashRecommendation } from "@/lib/wash-calculator";
 
 const HEAT_LABELS = { low: "Low heat (60°C)", medium: "Medium heat (80°C)", high: "High heat (full)" };
@@ -12,21 +12,43 @@ export default function WashRecommendationCard({ rec }: { rec: WashRecommendatio
         <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide">Wash Recommendation</h2>
       </div>
 
-      {/* Machine settings */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y divide-gray-100 border-b border-gray-100">
-        <Cell icon={<Thermometer className="w-4 h-4" />} label="Temperature">
-          <span className="text-2xl font-bold text-gray-900">{rec.temperature}°C</span>
-        </Cell>
-        <Cell icon={<Wind className="w-4 h-4" />} label="Spin Speed">
-          <span className="text-sm font-bold text-gray-900">{SPIN_LABEL(rec.spinRPM)}</span>
-        </Cell>
-        <Cell icon={<Info className="w-4 h-4" />} label="Cycle">
-          <span className="text-sm font-bold text-gray-900">{rec.cycle}</span>
-        </Cell>
-        <Cell icon={<Droplets className="w-4 h-4" />} label="Detergent">
-          <span className="text-sm font-bold text-gray-900 text-center">{rec.detergent}</span>
-        </Cell>
-      </div>
+      {/* The label as entered disagrees with the fibres, or the fibres couldn't be read */}
+      {rec.warnings.length > 0 && (
+        <div className="px-4 sm:px-6 py-4 border-b border-gray-100 bg-amber-50">
+          <p className="text-xs font-semibold text-amber-700 uppercase tracking-wide mb-2">Check the care label</p>
+          <ul className="space-y-1.5">
+            {rec.warnings.map((warning, i) => (
+              <li key={i} className="flex items-start gap-2 text-sm text-amber-700">
+                <AlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                {warning}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Machine settings — or, for dry clean / do not wash, none */}
+      {rec.temperature === null ? (
+        <div className="px-4 sm:px-6 py-5 border-b border-gray-100 flex items-start gap-3">
+          <Info className="w-5 h-5 text-gray-400 flex-shrink-0 mt-0.5" />
+          <p className="font-semibold text-gray-800 text-sm">{rec.cycle}</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 sm:grid-cols-4 divide-x divide-y divide-gray-100 border-b border-gray-100">
+          <Cell icon={<Thermometer className="w-4 h-4" />} label="Temperature">
+            <span className="text-2xl font-bold text-gray-900">{rec.temperature}°C</span>
+          </Cell>
+          <Cell icon={<Wind className="w-4 h-4" />} label="Spin Speed">
+            <span className="text-sm font-bold text-gray-900">{SPIN_LABEL(rec.spinRPM ?? 0)}</span>
+          </Cell>
+          <Cell icon={<Info className="w-4 h-4" />} label={rec.method === "HAND" ? "Method" : "Programme"}>
+            <span className="text-sm font-bold text-gray-900">{rec.cycle}</span>
+          </Cell>
+          <Cell icon={<Droplets className="w-4 h-4" />} label="Detergent">
+            <span className="text-sm font-bold text-gray-900 text-center">{rec.detergent}</span>
+          </Cell>
+        </div>
+      )}
 
       {/* Dryer */}
       <div className="px-4 sm:px-6 py-5 border-b border-gray-100">
@@ -36,16 +58,13 @@ export default function WashRecommendationCard({ rec }: { rec: WashRecommendatio
             <CheckCircle className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold text-gray-800 text-sm">Tumble dry — {HEAT_LABELS[rec.dryer.heat!]}</p>
-              {rec.dryer.estimatedMinutes && (
-                <p className="text-xs text-gray-400 mt-0.5">Estimated {rec.dryer.estimatedMinutes} minutes</p>
-              )}
             </div>
           </div>
         ) : (
           <div className="flex items-start gap-3">
             <XCircle className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-gray-800 text-sm">Do not tumble dry</p>
+              <p className="font-semibold text-gray-800 text-sm">{rec.method === "DRY_CLEAN" ? "No home drying" : "Do not tumble dry"}</p>
               {rec.dryer.alternative && (
                 <p className="text-xs text-gray-500 mt-0.5">{rec.dryer.alternative}</p>
               )}

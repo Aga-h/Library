@@ -1,11 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Shirt, AlertCircle, CheckCircle, Clock } from "lucide-react";
+import { washUrgency } from "@/lib/wash-calculator";
 
 interface Garment {
   id: string; name: string; type: string; brand: string | null;
   color: string | null; colorGroup: string; wornCount: number;
-  lastWashed: Date | null; image: string | null;
+  lastWashed: Date | null; image: string | null; materials: string; washMethod: string;
 }
 
 const TYPE_LABELS: Record<string, string> = {
@@ -14,16 +15,19 @@ const TYPE_LABELS: Record<string, string> = {
   FORMALWEAR: "Formalwear", ACCESSORIES: "Accessories", OTHER: "Other",
 };
 
-function urgencyFromWornCount(type: string, count: number): { color: string; icon: React.ReactNode; label: string } {
-  const base = type === "UNDERWEAR" || type === "SOCKS";
-  if (count === 0) return { color: "bg-green-50 border-green-200", icon: <CheckCircle className="w-3.5 h-3.5 text-green-500" />, label: "Clean" };
-  if (base || count >= 5) return { color: "bg-red-50 border-red-200", icon: <AlertCircle className="w-3.5 h-3.5 text-red-500" />, label: "Wash now" };
-  if (count >= 3) return { color: "bg-amber-50 border-amber-200", icon: <Clock className="w-3.5 h-3.5 text-amber-500" />, label: "Wash soon" };
+function urgencyOf(garment: Garment): { color: string; icon: React.ReactNode; label: string } {
+  const count = garment.wornCount;
+  const { urgency } = washUrgency(garment);
+  const verb = garment.washMethod === "DRY_CLEAN" ? "Clean" : "Wash";
+  if (garment.washMethod === "DO_NOT_WASH") return { color: "bg-gray-50 border-gray-200", icon: <Shirt className="w-3.5 h-3.5 text-gray-400" />, label: "Not washable" };
+  if (urgency === "fresh") return { color: "bg-green-50 border-green-200", icon: <CheckCircle className="w-3.5 h-3.5 text-green-500" />, label: "Clean" };
+  if (urgency === "wash_now") return { color: "bg-red-50 border-red-200", icon: <AlertCircle className="w-3.5 h-3.5 text-red-500" />, label: `${verb} now` };
+  if (urgency === "wash_soon") return { color: "bg-amber-50 border-amber-200", icon: <Clock className="w-3.5 h-3.5 text-amber-500" />, label: `${verb} soon` };
   return { color: "bg-gray-50 border-gray-200", icon: <Shirt className="w-3.5 h-3.5 text-gray-400" />, label: `${count} wear${count > 1 ? "s" : ""}` };
 }
 
 export default function GarmentCard({ garment }: { garment: Garment }) {
-  const urgency = urgencyFromWornCount(garment.type, garment.wornCount);
+  const urgency = urgencyOf(garment);
 
   return (
     <Link href={`/self-care/wardrobe/${garment.id}`}

@@ -5,6 +5,7 @@ import { Plus, Shirt } from "lucide-react";
 import { db } from "@/lib/db";
 import GarmentCard from "@/components/wardrobe/GarmentCard";
 import WashGroupsView from "@/components/wardrobe/WashGroupsView";
+import { washUrgency } from "@/lib/wash-calculator";
 
 type GarmentType =
   | "TOPS" | "BOTTOMS" | "OUTERWEAR" | "UNDERWEAR" | "SOCKS"
@@ -31,14 +32,9 @@ export default async function WardrobePage({
     orderBy: { wornCount: "desc" },
   });
 
-  const washNow = garments.filter((g) => {
-    const base = g.type === "UNDERWEAR" || g.type === "SOCKS";
-    return base ? g.wornCount > 0 : g.wornCount >= 5;
-  }).length;
-  const washSoon = garments.filter((g) => {
-    const base = g.type === "UNDERWEAR" || g.type === "SOCKS";
-    return !base && g.wornCount >= 3 && g.wornCount < 5;
-  }).length;
+  const urgencies = garments.map((g) => washUrgency(g).urgency);
+  const washNow = urgencies.filter((u) => u === "wash_now").length;
+  const washSoon = urgencies.filter((u) => u === "wash_soon").length;
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
