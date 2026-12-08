@@ -344,6 +344,13 @@
 
 ## Next
 
+- [ ] **Portal day: wash loads and weekly study goals** (user, 2026-12-08, iPad screenshot of the
+      portal: "bu takvim yerinde ilk atılabilecek çamaşır grupları olabilir, en altta haftalık ders
+      çalışma hedefleri"). Today: the first wash loads with something due (planWashLoads order, 3
+      shown, "+N more"), each its colour pile, programme, °C and the due garments — replaces the
+      "N to wash now" line. Bottom, every day: the week's study goals (overall + modules with a goal)
+      as of that day, like the daily review's. Display only, no migration.
+
 - [x] **December diet plan** (user, 2026-12-08: "Aralık Beslenme Planı", "diet icin"): 8–31 Dec
       in `lib/meal-plans/2026-12.ts`, registered in `MEAL_PLANS`. Built from the plan's tables: each
       day is its kind's budget row (no breakfast; gym Mon/Wed/Fri 1,935, rest weekday 1,810,
