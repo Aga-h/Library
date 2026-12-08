@@ -344,6 +344,14 @@
 
 ## Next
 
+- [ ] **Skin care: the routine's 8 Dec revision** (user sent the updated "Agahın Cilt Bakım Rutini",
+      "some changes in skin care"). Diff vs the first version: purchases spread over odd weeks
+      (1: foaming cleanser + body lotion, which goes on the face too until week 5; 3: sunscreen +
+      SA body wash; 5: SA, PM only if the lotion is heavy; 7: caffeine + a new sunscreen; 9:
+      Retinol B3; 11: R ×3); evening plan shifted two weeks (1–4 empty, 5–6 SA Mon/Thu, 7–8 SA
+      M/W/F, 9–10 + R Tue/Sat, 11+ full); new "prices and trusted sellers" section; OneBlade "you
+      have it". Steps join by week (sunscreen/body wash 3, caffeine 7); keys unchanged. No migration.
+
 - [x] **Portal day: wash loads and weekly study goals** (user, 2026-12-08, iPad screenshot of the
       portal: "bu takvim yerinde ilk atılabilecek çamaşır grupları olabilir, en altta haftalık ders
       çalışma hedefleri"). Today: "Wash loads" — the first 3 loads with something due, in
