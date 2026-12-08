@@ -2,10 +2,32 @@
 
 **Goal:** Media library app — feature work plus the repo-wide audit fixes.
 **Branch:** `main` — the only branch, the GitHub default and what Vercel deploys. `cursor/floating-back-button-ba9e`, `cursor/sat-vocab-quick-start-7565` and `cursor/study-planner-d637` were already on it and are deleted. `cursor/gpa-calculator-1369` was not; its GPA calculator is on `main` now.
-**Updated:** 2026-12-08 — Wardrobe wash advice rewritten and aligned to the user's laundry guide (`lib/wash-calculator.ts`, no migration, no AI/API cost): the care label is a hard ceiling, fibres and the garment's kind (read from its name) only make it gentler, the guide's temperatures, dryer rules, wear table and sorting; 4M checks in `scripts/test-wash.mjs`. On `main`. SAT Vocabulary full test: a right answer goes straight to Done and the next question appears without a page reload (no migration; a run in progress keeps its answers); its To Review list exports as a word list (Copy / .txt). GPA marks can be ticked "announced" (green field) to tell results from predictions (needs `043-gpa-announced.sql` — see Blocked). Media exchange with a friend's site on the portal (042 run and env vars set on this site; waiting on the friend's side — see Blocked). Diet meals can be skipped or eaten with more, and the rest of the day rebalances (needs `041-meal-choices.sql` — see Blocked). November diet plan is in (`lib/meal-plans/2026-11.ts`, 5–30 Nov; the 14–21 break shows the at-home day, gym version Mon/Wed/Fri). Floating back button records the visit when the browser history entry is written, so it returns to the previous page. SAT Vocabulary can stop whatever is already running and start itself. GPA calculator at `/study/gpa` (needs `040-gpa.sql`; 039 is the study planner). `prisma/fresh-install.sql` includes `GpaLesson` (45 tables). Site address is configurable: `SITE_URL`, else Vercel's production domain (Open Library User-Agent); the Scriptable widgets keep a `SITE` constant to edit on a copy. `prisma/fresh-install.sql` builds the whole schema on a new, empty database (for a copy of the site; regenerate it after schema changes). Domain moving from otuzbir.world to sadwankel.site: the DNS/Vercel/Claude-environment steps are the user's — see Blocked. Floating back button on long pages (bottom-right, in-site history, parent fallback). Study planner at `/study/tasks` (subjects, categories, deadlines, steps, filters). Needs `039-study-tasks.sql` before it stores anything — see Blocked. SAT Vocabulary (`/study/sat-vocab`) has a Start SAT Vocabulary button. It starts the existing study timer for the module named SAT vocabulary (same `/api/study/start` and stop), and leaves the test, flashcards and quick test alone. A session is already one-at-a-time: the same module keeps running; another module can be stopped from this page, which then starts SAT Vocabulary. No module by that name: the page points at Modules. Diet is a home-screen app like the expense logger ("Diet", works offline: the site is blocked on the school Wi-Fi) — see Blocked to install it. The Scriptable widgets it replaces are still in `scriptable/`. Diet: meals tick off and water is logged toward the day's goal. Every look but Soft Club is archived (no longer updated). Self Care section: Wardrobe is a tab of it beside Diet (October and November plans in `lib/meal-plans/`; December when the user sends it). Google Books daily limit is 1,000 — see Blocked. Soft Club guideline is `docs/design/soft-club.md`. Remaining: trigram search indexes; `next/image` on 8 detail pages; `aria-label`s on icon-only controls. Migrations 029–040, `MAL_CLIENT_ID`, and `GOOGLE_BOOKS_API_KEY` still need the user — the live books pages error until 035–037 run, the planner until 039, saving GPA grades until 040.
+**Updated:** 2026-12-08 — Self Care has a Skin Care tab (`/self-care/skin-care`): the owner's routine day by day from Mon 14 Dec 2026, steps ticked off (needs `044-skin-care.sql` — see Blocked). Wardrobe wash advice rewritten and aligned to the user's laundry guide (`lib/wash-calculator.ts`, no migration, no AI/API cost): the care label is a hard ceiling, fibres and the garment's kind (read from its name) only make it gentler, the guide's temperatures, dryer rules, wear table and sorting; 4M checks in `scripts/test-wash.mjs`. On `main`. SAT Vocabulary full test: a right answer goes straight to Done and the next question appears without a page reload (no migration; a run in progress keeps its answers); its To Review list exports as a word list (Copy / .txt). GPA marks can be ticked "announced" (green field) to tell results from predictions (needs `043-gpa-announced.sql` — see Blocked). Media exchange with a friend's site on the portal (042 run and env vars set on this site; waiting on the friend's side — see Blocked). Diet meals can be skipped or eaten with more, and the rest of the day rebalances (needs `041-meal-choices.sql` — see Blocked). November diet plan is in (`lib/meal-plans/2026-11.ts`, 5–30 Nov; the 14–21 break shows the at-home day, gym version Mon/Wed/Fri). Floating back button records the visit when the browser history entry is written, so it returns to the previous page. SAT Vocabulary can stop whatever is already running and start itself. GPA calculator at `/study/gpa` (needs `040-gpa.sql`; 039 is the study planner). `prisma/fresh-install.sql` includes `SkinCareCheck` (46 tables). Site address is configurable: `SITE_URL`, else Vercel's production domain (Open Library User-Agent); the Scriptable widgets keep a `SITE` constant to edit on a copy. `prisma/fresh-install.sql` builds the whole schema on a new, empty database (for a copy of the site; regenerate it after schema changes). Domain moving from otuzbir.world to sadwankel.site: the DNS/Vercel/Claude-environment steps are the user's — see Blocked. Floating back button on long pages (bottom-right, in-site history, parent fallback). Study planner at `/study/tasks` (subjects, categories, deadlines, steps, filters). Needs `039-study-tasks.sql` before it stores anything — see Blocked. SAT Vocabulary (`/study/sat-vocab`) has a Start SAT Vocabulary button. It starts the existing study timer for the module named SAT vocabulary (same `/api/study/start` and stop), and leaves the test, flashcards and quick test alone. A session is already one-at-a-time: the same module keeps running; another module can be stopped from this page, which then starts SAT Vocabulary. No module by that name: the page points at Modules. Diet is a home-screen app like the expense logger ("Diet", works offline: the site is blocked on the school Wi-Fi) — see Blocked to install it. The Scriptable widgets it replaces are still in `scriptable/`. Diet: meals tick off and water is logged toward the day's goal. Every look but Soft Club is archived (no longer updated). Self Care section: Diet, Skin Care and Wardrobe tabs (October and November plans in `lib/meal-plans/`; December when the user sends it). Google Books daily limit is 1,000 — see Blocked. Soft Club guideline is `docs/design/soft-club.md`. Remaining: trigram search indexes; `next/image` on 8 detail pages; `aria-label`s on icon-only controls. Migrations 029–040, `MAL_CLIENT_ID`, and `GOOGLE_BOOKS_API_KEY` still need the user — the live books pages error until 035–037 run, the planner until 039, saving GPA grades until 040.
 
 ## Done
 
+- [x] **Self Care → Skin Care tab** (user, 2026-12-08: "self care in icine bir skin care kismi
+      eklenicek", from "Agah'ın Cilt Bakım Rutini", 8 Dec 2026). Owner's choices: week 1 starts
+      **Mon 14 Dec 2026** (`ROUTINE_START`), and steps are **ticked** per day. `/self-care/skin-care`,
+      a tab between Diet and Wardrobe: day nav like Diet; tiles (week, tonight's active, steps done
+      of morning + evening); "New this week" from the start schedule; morning (caffeine from week 2),
+      evening (cleanse, tonight's SA / retinoid / empty night, moisturise), shower (body wash,
+      lotion — not in the count); this week's evenings (each a link to its day); folds for products
+      (where to buy, the week each is first needed), the weekly plan (this week's row lit), start
+      schedule and results, shaving, rules and troubleshooting, optional products, profile. Before
+      the 14th it says when it starts and opens Products. Routine transcribed in English, product
+      names as written (`lib/skin-care.ts`). Ticks: `SkinCareCheck` (044), `PUT
+      /api/self-care/skin-care` (only today and earlier, only a step that day's routine has — no SA
+      on an R night, nothing on an empty night); a failed or offline save is undone with a message
+      (no offline queue, unlike Diet). Checked: `scripts/test-skin-care.mjs` (10,145 checks: the
+      document's table week by week, 104 weeks of SA/R/empty counts, never SA + R on one night,
+      Sunday empty, products vs first use; two deliberate breaks fail it); 044 twice on Postgres 16
+      (RLS on, `migrate diff` empty), `fresh-install.sql` matches the schema (46 tables); in
+      Chromium on Soft Club at 1180/390 (no sideways scroll, no console errors) with the start date
+      moved back locally to tick for real: ticks and unticks survive reload, API refusals (future,
+      wrong active, empty night, before start, caffeine in week 1, bad input, signed out 401),
+      500 and offline undo the tick, before-044 shows the note and the API says 503. Lint,
+      typecheck, `npm test`.
 - [x] **Wardrobe: wash advice rewritten, then aligned to the owner's laundry guide** (user,
       2026-12-08: "it's primitive and can give wrong answers"; no paid AI; then sent "Çamaşır
       Rehberi: Yıkama, Kurutma ve Kumaş Bakımı" as the reference — the rules now follow it, cited at
@@ -302,15 +324,6 @@
       On `cursor/soft-club-guideline-a2c6`.
 
 ## Next
-
-- [ ] **Self Care → Skin Care tab** (user, 2026-12-08: "self care in icine bir skin care kismi
-      eklenicek", from "Agah'ın Cilt Bakım Rutini", 8 Dec 2026). Owner's choices: week 1 starts
-      **Mon 14 Dec 2026**; steps are **ticked** per day (stored → migration 044). Plan: routine
-      transcribed in `lib/skin-care.ts` (English, like the site; product names as written),
-      evening active from the weekly plan (wk 1–2 empty; 3–4 SA Mon/Thu; 5–6 SA Mon/Wed/Fri;
-      7–8 + R Tue/Sat; 9+ R Tue/Thu/Sat; Sunday empty), caffeine from wk 2; `/self-care/skin-care`
-      with day nav, morning/evening/shower ticks, this week's nights, products and the rest in
-      folds; `SkinCareCheck` (044) + `PUT /api/self-care/skin-care`; `scripts/test-skin-care.mjs`.
 
 - [x] **Media exchange: a queue, and three times the time** (user, 2026-11-11: "birden fazla
       gonderebilelim, siraya girsin; timer 3 katı her şey için; ekranda en son gönderilen ilk;
@@ -980,6 +993,11 @@
       name. Sweep `components/` for buttons and links whose only child is an icon.
 
 ## Blocked / needs the user
+
+- **Skin Care ticks: run `prisma/manual-migrations/044-skin-care.sql`** in the Supabase SQL Editor.
+  Additive (one new table), safe to re-run. Until then the Skin Care page shows the routine and a
+  note instead of the checkboxes. The routine's week 1 is Mon 14 Dec 2026; to move it, change
+  `ROUTINE_START` in `lib/skin-care.ts` (must stay a Monday — the tests check).
 
 - **GPA announced marks: run `prisma/manual-migrations/043-gpa-announced.sql`** in the Supabase SQL
   Editor. Additive (one column, existing marks stay predictions), safe to re-run. Until then the
