@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { addDays, dayOfWeek, isDateKey, todayKey, weekStartOf, type DateKey } from "@/lib/dates";
 import {
   EVENING_INTRO, EXPECTATIONS, EXPECTATIONS_NOTE, MORNING_INTRO, NIGHT_CODES, NIGHT_NAMES, OPTIONAL,
-  OPTIONAL_INTRO, PRODUCTS, PRODUCTS_INTRO, PROFILE, PROFILE_INTRO, PROFILE_NOTE, ROUTINE_START, RULES,
+  OPTIONAL_INTRO, PRICES, PRICES_INTRO, PRICES_NOTES, PRODUCTS, PRODUCTS_INTRO, PROFILE, PROFILE_INTRO, PROFILE_NOTE, ROUTINE_START, RULES,
   RULES_INTRO, SHAVING, SHAVING_INTRO, SHOWER_INTRO, SHOWER_NOTES, START_INTRO, START_SCHEDULE,
   TROUBLESHOOTING, WEEKLY_PLAN, WEEKLY_PLAN_INTRO, WEEKLY_PLAN_NOTES,
-  nightOf, planRow, routineDay, tickableSteps, weekStart, type Note, type Step,
+  nightOf, planRow, routineDay, tickableSteps, weekStart, type Note, type Seller, type Step,
 } from "@/lib/skin-care";
 import { longDate, WEEKDAYS } from "@/components/self-care/DietDay";
 import { Summary, Tile } from "@/components/self-care/DayTracker";
@@ -19,6 +19,13 @@ const PAGE = "/self-care/skin-care";
 const WEEK = [1, 2, 3, 4, 5, 6, 0].map((d) => WEEKDAYS[d].slice(0, 3));
 /** "14 December", for a date this year or next. */
 const dayMonth = (key: DateKey) => longDate(key).split(" ").slice(1, 3).join(" ");
+
+/** "₺749,93", "₺740": TL as the finance pages write it, with the decimals only where there are some. */
+const tl = (n: number) => new Intl.NumberFormat("tr-TR", {
+  style: "currency", currency: "TRY", minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2,
+}).format(n);
+/** A start-schedule week's spend: "~₺1.490", or "~₺575–₺1.525". */
+const spend = ([low, high]: [number, number]) => `~${tl(low)}${high > low ? `–${tl(high)}` : ""}`;
 
 const errorOf = async (res: Response) => ((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Something went wrong";
 
@@ -94,6 +101,7 @@ export default function SkinCareDay({ date, today, ticks, waiting }: {
   const steps = day ? tickableSteps(day).filter((s) => !s.key.startsWith("body:")) : [];
   const doneCount = steps.filter((s) => done.has(s.key)).length;
   const added = day ? START_SCHEDULE.find((s) => s.week === day.week) : undefined;
+  const first = START_SCHEDULE[0];
   const actions = tracked ? { done, toggle } : null;
 
   return (
@@ -128,8 +136,8 @@ export default function SkinCareDay({ date, today, ticks, waiting }: {
         <section className="bg-white border border-gray-200 rounded-xl px-4 py-4 space-y-2 text-sm text-gray-600">
           <p className="font-semibold text-gray-900">The routine starts on {longDate(ROUTINE_START)}.</p>
           <p>
-            Week 1 brings in: {START_SCHEDULE[0].adds.charAt(0).toLowerCase() + START_SCHEDULE[0].adds.slice(1)}. Get them before then; where to buy each is
-            under Products below.
+            Week 1 needs: {first.buy} — {spend(first.cost)}. Get them before then; where to buy each is under
+            Prices and where to buy below.
           </p>
           <Link href={`${PAGE}?date=${ROUTINE_START}`}
             className="inline-block px-3 py-2 max-sm:py-2.5 rounded-lg border border-gray-200 text-sm font-semibold text-gray-700 hover:bg-gray-100 transition-colors">
@@ -151,7 +159,8 @@ export default function SkinCareDay({ date, today, ticks, waiting }: {
 
           {added && (
             <p className="bg-sky-50 border border-sky-200 text-sky-800 rounded-xl px-4 py-3 text-sm">
-              <span className="font-semibold">New this week:</span> {added.adds}.{added.when && ` ${added.when}.`}
+              {added.buy && <><span className="font-semibold">Buy this week:</span> {added.buy} — {spend(added.cost)}. </>}
+              <span className="font-semibold">Starting:</span> {added.starts}.
             </p>
           )}
 
@@ -210,6 +219,19 @@ export default function SkinCareDay({ date, today, ticks, waiting }: {
         </div>
       </details>
 
+      <details open={!day || undefined}>
+        <Summary>Prices and where to buy</Summary>
+        <div className="space-y-3">
+          <p className="text-sm text-gray-500">{PRICES_INTRO}</p>
+          <Rows rows={PRICES.filter((p) => !p.optional).map(priceRow)} />
+          <h4 className="text-sm font-semibold text-gray-900 pt-1">Optional products</h4>
+          <Rows rows={PRICES.filter((p) => p.optional).map(priceRow)} />
+          <ul className="space-y-1.5 text-sm text-gray-600 list-disc pl-5">
+            {PRICES_NOTES.map((n) => <li key={n}>{n}</li>)}
+          </ul>
+        </div>
+      </details>
+
       <details>
         <Summary>Weekly evening plan</Summary>
         <div className="space-y-3">
@@ -249,9 +271,9 @@ export default function SkinCareDay({ date, today, ticks, waiting }: {
           <p className="text-sm text-gray-500">{START_INTRO}</p>
           <Rows rows={START_SCHEDULE.map((s) => ({
             label: `Week ${s.week}`,
-            title: s.adds,
-            text: s.when,
-            more: `From ${dayMonth(weekStart(s.week))}`,
+            title: s.starts,
+            text: s.buy ? `Buy: ${s.buy}` : "Nothing to buy",
+            more: `${s.buy ? `${spend(s.cost)} · ` : ""}from ${dayMonth(weekStart(s.week))}`,
           }))} />
           <h4 className="text-sm font-semibold text-gray-900 pt-1">When it shows</h4>
           <Notes notes={EXPECTATIONS.map((e) => ({ lead: `${e.what}:`, text: e.when }))} />
@@ -356,8 +378,27 @@ function Steps({ title, intro, steps, actions, saving, notes }: {
   );
 }
 
+/** A shop, linked, with its price and any note: "Dermoeczanem ₺749,93". */
+function SellerLink({ seller }: { seller: Seller }) {
+  return (
+    <>
+      <a href={seller.url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-gray-900">{seller.name}</a>
+      {seller.price !== null && ` ${tl(seller.price)}`}
+      {seller.note && ` (${seller.note})`}
+    </>
+  );
+}
+
+/** A product's row in Prices: its price as the label, the trusted seller and why, then the backup. */
+const priceRow = (p: (typeof PRICES)[number]) => ({
+  label: p.seller?.price != null ? tl(p.seller.price) : "—",
+  title: p.product,
+  text: p.seller ? <><SellerLink seller={{ ...p.seller, price: null }} />: {p.why}</> : p.why,
+  more: p.backup ? <>Backup: <SellerLink seller={p.backup} /></> : undefined,
+});
+
 /** Reference rows: a label, then what it is, then the detail. */
-function Rows({ rows }: { rows: { label: string; title: string | null; text: string | null; more?: string }[] }) {
+function Rows({ rows }: { rows: { label: string; title: string | null; text: ReactNode; more?: ReactNode }[] }) {
   return (
     <div className="bg-white border border-gray-200 rounded-xl divide-y divide-gray-100">
       {rows.map((r) => (

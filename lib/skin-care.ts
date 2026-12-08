@@ -1,14 +1,17 @@
 /**
- * The skin care routine: "Agah's skin care routine" (8 Dec 2026), transcribed as written, in
- * English like the rest of the site, with product names as the routine gives them.
+ * The skin care routine: "Agah's skin care routine" (8 Dec 2026, as revised that day with prices
+ * and purchases spread over the odd weeks), transcribed as written, in English like the rest of
+ * the site, with product names as the routine gives them.
  *
  * Like the meal plans it lives in the repo, not the database: only the ticks are stored
  * (SkinCareCheck, migration 044). A step's `key` is what a tick is stored under, so it is never
  * renamed once in use.
  *
  * The routine builds up week by week from ROUTINE_START: the evening's active (salicylic acid,
- * retinoid or nothing) comes from the routine's weekly plan, and each product joins in the week its
- * start schedule says. scripts/test-skin-care.mjs holds it to the routine's rules: never salicylic
+ * retinoid or nothing) comes from the routine's weekly plan, and each step joins in the week its
+ * product is bought, as the start schedule says. The morning and evening tables name the CeraVe PM
+ * as the face moisturiser, but the schedule puts the CeraVe Moisturising Lotion on the face until
+ * week 5 and the PM in only if the lotion feels heavy then, so the step says so. scripts/test-skin-care.mjs holds it to the routine's rules: never salicylic
  * acid and retinoid on the same night, Sunday always empty, the weekly counts.
  */
 import { addDays, dayOfWeek, fromKey, type DateKey } from "@/lib/dates";
@@ -40,12 +43,23 @@ export type Note = { lead: string; text: string };
 
 const CLEANSER = "CeraVe Foaming Cleanser";
 const FACE_MOISTURISER = "CeraVe PM Facial Moisturising Lotion";
+const LOTION = "CeraVe Moisturising Lotion";
 const SUNSCREEN = "La Roche-Posay Anthelios UVMune 400 Oil Control Fluid SPF50+";
 const SALICYLIC = "The Ordinary Salicylic Acid 2% Anhydrous Solution";
 const CAFFEINE = "The Ordinary Caffeine Solution 5% + EGCG";
 
-/** The week the caffeine eye serum joins the morning, per the start schedule. */
-export const CAFFEINE_FROM_WEEK = 2;
+/** The week each step joins, the week its product is bought (start schedule); any other step is there from week 1. */
+export const STEP_FROM: Record<string, number> = { "am:sunscreen": 3, "body:wash": 3, "am:caffeine": 7 };
+
+/** The week the CeraVe PM is decided on: until then the body lotion goes on the face too. */
+export const PM_DECISION_WEEK = 5;
+
+/** The face moisturiser step of `week`, morning or evening. */
+function faceMoisturiser(step: Step, week: number): Step {
+  return week < PM_DECISION_WEEK
+    ? { ...step, product: LOTION, how: `${step.how}. The same lotion as for the body, for now` }
+    : { ...step, product: `${LOTION} or ${FACE_MOISTURISER}`, how: `${step.how}. The PM only if the lotion felt heavy on your face in week ${PM_DECISION_WEEK}` };
+}
 
 const MORNING: Step[] = [
   {
@@ -108,7 +122,7 @@ const SHOWER: Step[] = [
     why: "Clears dead skin and clogged pores",
   },
   {
-    key: "body:lotion", title: "Body lotion", product: "CeraVe Moisturising Lotion",
+    key: "body:lotion", title: "Body lotion", product: LOTION,
     how: "After the shower, while the skin is still slightly damp, especially the chest and legs",
     why: "Soft skin lets the hair come out, and it keeps off winter dryness",
   },
@@ -126,14 +140,14 @@ export const SHOWER_NOTES: Note[] = [
 
 /** The routine's weekly evening plan, Monday to Sunday; each row holds from its week until the next row's. */
 export const WEEKLY_PLAN: { from: number; label: string; nights: Night[] }[] = [
-  { from: 1, label: "Weeks 1–2", nights: ["empty", "empty", "empty", "empty", "empty", "empty", "empty"] },
-  { from: 3, label: "Weeks 3–4", nights: ["sa", "empty", "empty", "sa", "empty", "empty", "empty"] },
-  { from: 5, label: "Weeks 5–6", nights: ["sa", "empty", "sa", "empty", "sa", "empty", "empty"] },
-  { from: 7, label: "Weeks 7–8", nights: ["sa", "retinoid", "sa", "empty", "sa", "retinoid", "empty"] },
-  { from: 9, label: "Week 9 on", nights: ["sa", "retinoid", "sa", "retinoid", "sa", "retinoid", "empty"] },
+  { from: 1, label: "Weeks 1–4", nights: ["empty", "empty", "empty", "empty", "empty", "empty", "empty"] },
+  { from: 5, label: "Weeks 5–6", nights: ["sa", "empty", "empty", "sa", "empty", "empty", "empty"] },
+  { from: 7, label: "Weeks 7–8", nights: ["sa", "empty", "sa", "empty", "sa", "empty", "empty"] },
+  { from: 9, label: "Weeks 9–10", nights: ["sa", "retinoid", "sa", "empty", "sa", "retinoid", "empty"] },
+  { from: 11, label: "Week 11 on", nights: ["sa", "retinoid", "sa", "retinoid", "sa", "retinoid", "empty"] },
 ];
 
-export const WEEKLY_PLAN_INTRO = "The goal, from week 9: salicylic acid (SA) three nights a week, retinoid (R) three, and one empty night.";
+export const WEEKLY_PLAN_INTRO = "The goal, from week 11: salicylic acid (SA) three nights a week, retinoid (R) three, and one empty night.";
 
 export const WEEKLY_PLAN_NOTES: string[] = [
   "Sunday is always empty, so the barrier can recover.",
@@ -170,12 +184,14 @@ export function routineDay(date: DateKey): RoutineDay | null {
   const week = routineWeek(date);
   const night = nightOf(date);
   if (week === null || night === null) return null;
+  const has = (s: Step) => week >= (STEP_FROM[s.key] ?? 1);
+  const face = (s: Step) => (s.key.endsWith(":moisturiser") ? faceMoisturiser(s, week) : s);
   return {
     week,
     night,
-    morning: week >= CAFFEINE_FROM_WEEK ? MORNING : MORNING.filter((s) => s.key !== "am:caffeine"),
-    evening: [CLEANSE, ACTIVE[night], NIGHT_MOISTURISER],
-    shower: SHOWER,
+    morning: MORNING.filter(has).map(face),
+    evening: [CLEANSE, ACTIVE[night], NIGHT_MOISTURISER].map(face),
+    shower: SHOWER.filter(has),
   };
 }
 
@@ -184,14 +200,17 @@ export function tickableSteps(day: RoutineDay): Step[] {
   return [...day.morning, ...day.evening, ...day.shower].filter((s) => !s.info);
 }
 
-/** The start schedule: products join one at a time, so one that causes trouble is caught at once. */
-export const START_SCHEDULE: { week: number; adds: string; when: string | null }[] = [
-  { week: 1, adds: "Cleanser, face moisturiser, sunscreen, body wash, body lotion, OneBlade", when: null },
-  { week: 2, adds: "Caffeine eye serum", when: null },
-  { week: 3, adds: "Salicylic acid, two nights a week", when: null },
-  { week: 5, adds: "Salicylic acid, three nights a week", when: "If there's no stinging or peeling" },
-  { week: 7, adds: "Retinoid, two nights a week", when: "On nights without salicylic acid" },
-  { week: 9, adds: "Retinoid, three nights a week", when: "If your skin is comfortable" },
+/**
+ * The start schedule: products join one at a time, so one that causes trouble is caught at once.
+ * `buy`: what to get that week, null when nothing; `cost`: about how much, in TL, as [low, high].
+ */
+export const START_SCHEDULE: { week: number; buy: string | null; cost: [number, number]; starts: string }[] = [
+  { week: 1, buy: `${CLEANSER}, ${LOTION}`, cost: [1490, 1490], starts: "The cleanser; the lotion on both the face and the body" },
+  { week: 3, buy: "La Roche-Posay UVMune 400 Oil Control Fluid, CeraVe SA Smoothing Cleanser", cost: [1460, 1460], starts: "Sunscreen, body wash" },
+  { week: 5, buy: `${SALICYLIC}; CeraVe PM (only if the lotion felt heavy on your face)`, cost: [575, 1525], starts: "Salicylic acid, two nights a week" },
+  { week: 7, buy: `${CAFFEINE}, a new sunscreen`, cost: [1425, 1425], starts: "Eye serum; salicylic acid three nights a week" },
+  { week: 9, buy: "La Roche-Posay Retinol B3 Serum (watch for a discount)", cost: [1235, 2700], starts: "Retinoid, two nights a week" },
+  { week: 11, buy: null, cost: [0, 0], starts: "Retinoid, three nights a week" },
 ];
 
 export const START_INTRO = "Products are added gradually, so a product that causes trouble is spotted straight away.";
@@ -199,14 +218,94 @@ export const START_INTRO = "Products are added gradually, so a product that caus
 /** In the routine's order of priority. `from`: the week it is first used. */
 export const PRODUCTS: { name: string; does: string; where: string; from: number }[] = [
   { name: "CeraVe Foaming Cleanser (normal to oily skin)", does: "Cleans off oil, sweat and sunscreen without drying the skin. Replaces the current cleanser", where: "Pharmacy", from: 1 },
-  { name: FACE_MOISTURISER, does: "Ceramides, niacinamide and hyaluronic acid: repairs the barrier, evens out the shine", where: "Pharmacy", from: 1 },
-  { name: SUNSCREEN, does: "Daily protection against dark spots and ageing; matte, for oily and combination skin", where: "Pharmacy", from: 1 },
-  { name: SALICYLIC, does: "Oil-soluble, so it gets into the pore and dissolves the blackhead plug", where: "Sephora", from: 3 },
-  { name: "Philips OneBlade Face + Body (QP2824/10)", does: "Doesn't cut the hair below the skin, which removes the main cause of ingrown hairs", where: "Amazon.com.tr (sold by Amazon) or the official Philips store", from: 1 },
-  { name: "CeraVe SA Smoothing Cleanser", does: "Clears dead skin on the body: against spots and ingrown hairs", where: "Pharmacy", from: 1 },
-  { name: "Retinoid: adapalene (Differin) or La Roche-Posay Retinol B3 Serum", does: "The most effective ingredient for blackheads in the long run", where: "Adapalene: a dermatologist's prescription; Retinol B3: pharmacy", from: 7 },
-  { name: "CeraVe Moisturising Lotion", does: "Body moisturiser: fewer hairs curling back under the skin, less winter dryness", where: "Pharmacy", from: 1 },
-  { name: CAFFEINE, does: "Firms and brightens under the eyes, for a while", where: "Sephora", from: 2 },
+  { name: FACE_MOISTURISER, does: "Ceramides, niacinamide and hyaluronic acid: repairs the barrier, evens out the shine", where: "Pharmacy", from: PM_DECISION_WEEK },
+  { name: SUNSCREEN, does: "Daily protection against dark spots and ageing; matte, for oily and combination skin", where: "Pharmacy", from: 3 },
+  { name: SALICYLIC, does: "Oil-soluble, so it gets into the pore and dissolves the blackhead plug", where: "Sephora", from: 5 },
+  { name: "Philips OneBlade Face + Body (QP2824/10)", does: "Doesn't cut the hair below the skin, which removes the main cause of ingrown hairs", where: "You already have it", from: 1 },
+  { name: "CeraVe SA Smoothing Cleanser", does: "Clears dead skin on the body: against spots and ingrown hairs", where: "Pharmacy", from: 3 },
+  { name: "Retinoid: adapalene (Differin) or La Roche-Posay Retinol B3 Serum", does: "The most effective ingredient for blackheads in the long run", where: "Adapalene: a dermatologist's prescription; Retinol B3: pharmacy", from: 9 },
+  { name: LOTION, does: "Body moisturiser: fewer hairs curling back under the skin, less winter dryness", where: "Pharmacy", from: 1 },
+  { name: CAFFEINE, does: "Firms and brightens under the eyes, for a while", where: "Sephora", from: 7 },
+];
+
+/** A shop and its price in TL; `price` null where the routine gives none. */
+export type Seller = { name: string; url: string; price: number | null; note?: string };
+
+export const PRICES_INTRO = "Purchases are spread over the odd weeks (1, 3, 5, 7, 9), about 1,200–1,500 TL each time; only the Retinol B3 week depends on the discount. The CeraVe Moisturising Lotion goes on both the face and the body at first; the CeraVe PM is decided in week 5. Prices were checked on 8 December 2026 and change often; shipping to school.";
+
+/** The trusted seller for each product, why, and a backup. Null seller: nothing to buy. */
+export const PRICES: { product: string; seller: Seller | null; why: string; backup: Seller | null; optional?: true }[] = [
+  {
+    product: "CeraVe Foaming Cleanser 236 ml",
+    seller: { name: "Dermoeczanem", url: "https://www.dermoeczanem.com/cerave-temizleyiciler", price: 749.93 },
+    why: "Online pharmacy; an authorised CeraVe seller, free shipping",
+    backup: { name: "Evdeeczane", url: "https://www.evdeeczane.com/cerave-kopuren-temizleyici-236-ml", price: 867.47 },
+  },
+  {
+    product: "CeraVe PM Facial Moisturising Lotion 52 ml",
+    seller: { name: "Dermoeczanem", url: "https://www.dermoeczanem.com/cerave-nemlendiriciler-ve-losyonlar", price: 949.9 },
+    why: "Listed on the site as \"Nemlendirici Yüz Kremi-Kuru Ciltler İçin\"; the barcode should be 3337875597449",
+    backup: { name: "Farmakozmetika", url: "https://www.farmakozmetika.com.tr/cerave-facial-moisturising-lotion-52-ml-1119", price: 1115.9 },
+  },
+  {
+    product: "La Roche-Posay Anthelios UVMune 400 Oil Control Fluid SPF50+ 50 ml",
+    seller: { name: "Dermoeczanem", url: "https://www.dermoeczanem.com/la-roche-posay-anthelios-uvmune400-oil-control-fluide-spf50-karma-ve-yagli-icin-yuz-gunes-kremi-50-ml", price: 829.9 },
+    why: "Online pharmacy; the page's stock information contradicts itself, so check in the basket. Get the untinted one, not the tinted version",
+    backup: { name: "eczane.com.tr", url: "https://www.eczane.com.tr/la-roche-posay-anthelios-uvmune-400-control-fluid-gunes-kremi-spf50-50-ml", price: 1149.9 },
+  },
+  {
+    product: "CeraVe SA Smoothing Cleanser 236 ml",
+    seller: { name: "SYU", url: "https://www.syu.com.tr/urun/cerave-sa-smoothing-cleanser-236-ml", price: 631.5 },
+    why: "A health products site; not found on Dermoeczanem",
+    backup: { name: "e-eczacı", url: "https://e-eczaci.com/cerave-sa-smoothing-cleanser-236-ml", price: null, note: "price on the site" },
+  },
+  {
+    product: "CeraVe Moisturising Lotion 236 ml",
+    seller: { name: "Dermoeczanem", url: "https://www.dermoeczanem.com/vucut-losyonu", price: 740 },
+    why: "Online pharmacy; an authorised CeraVe seller",
+    backup: { name: "Eczaneden", url: "https://eczaneden.com/urun/cerave-nemlendirici-losyon-236-ml-pompali-sise", price: 919.9 },
+  },
+  {
+    product: "The Ordinary Caffeine Solution 5% + EGCG 30 ml",
+    seller: { name: "Sephora", url: "https://www.sephora.com.tr/markalar/a-dan-z-ye-markalar/the-ordinary-ordin/", price: 595 },
+    why: "The official store chain",
+    backup: { name: "Dermoeczanem", url: "https://www.dermoeczanem.com/the-ordinary-caffeine-solution-5-egcg-goz-cevresi-serumu-30-ml", price: 595 },
+  },
+  {
+    product: "The Ordinary Salicylic Acid 2% Anhydrous Solution 30 ml",
+    seller: { name: "Sephora", url: "https://www.sephora.com.tr/markalar/a-dan-z-ye-markalar/the-ordinary-ordin/?scgid=new-trending", price: 575 },
+    why: "The official store chain",
+    backup: { name: "Dermoeczanem", url: "https://www.dermoeczanem.com/the-ordinary", price: 575, note: "stock varies" },
+  },
+  {
+    product: "La Roche-Posay Retinol B3 Serum 30 ml",
+    seller: { name: "Farmareyon", url: "https://www.farmareyon.com/products/la-roche-posay-retinol-b3-serum-30-ml", price: 1234.94, note: "discounted" },
+    why: "Says it buys from La Roche-Posay's official distributor in Turkey",
+    backup: { name: "Dermoeczanem", url: "https://www.dermoeczanem.com/la-roche-posay-retinol-b3-yaslanma-ve-kirisiklik-karsiti-serum-30-ml", price: 2679.9 },
+  },
+  { product: "Philips OneBlade Face + Body", seller: null, why: "You already have it", backup: null },
+  {
+    product: "La Roche-Posay Pure Vitamin C10 Serum",
+    seller: { name: "Kozvit", url: "https://www.kozvit.com/la-roche-posay-pure-vitamin-c10-isilti-veren-serum-lap005408", price: 600.51, note: "10 ml" },
+    why: "Says it buys from La Roche-Posay's official distributor in Turkey",
+    backup: { name: "Farmakozmetika", url: "https://www.farmakozmetika.com.tr/la-roche-posay-pure-vitamin-c-10-serum-30-ml-1284", price: 1600.9, note: "30 ml, out of stock when checked" },
+    optional: true,
+  },
+  {
+    product: "COSRX Advanced Snail 96 Mucin Power Essence 100 ml",
+    seller: { name: "SweetCare", url: "https://www.sweetcare.com/cosrx-advanced-snail-96-mucin-power-essence-p-016711kx?st=01&country=tr", price: 980.22 },
+    why: "A Europe-based online pharmacy that ships to Turkey",
+    backup: { name: "Watsons", url: "https://www.cimri.com/cilt-temizleme-ve-peeling/en-ucuz-cosrx-advanced-snail-96-mucin-power-essence-100-ml-salyangoz-ozlu-nemlendirici-ve-besleyici-esans-fiyatlari,2310457036", price: null, note: "listed on Cimri" },
+    optional: true,
+  },
+];
+
+export const PRICES_NOTES: string[] = [
+  "Total for weeks 1–9: about 6,200–8,600 TL, the eye serum and one sunscreen refill included. The low end is without the PM and with the Retinol B3 on discount; the high end, with the PM and the Retinol B3 at full price.",
+  "Running costs: at a full dose the sunscreen runs out in about 4 weeks (~830 TL); the cleansers every 2–3 months; the lotion sooner, since it goes on the body too.",
+  "On marketplaces like Trendyol, Hepsiburada and Amazon, buy only from the brand's official store or listings sold by Amazon.",
+  "For offers far below the list price (a sunscreen at 350–480 TL, say), check the seller and the expiry date.",
+  "When a product arrives, check that the box is sealed and look at the expiry date.",
 ];
 
 export const PRODUCTS_INTRO = "The first three are the base; the rest are added in this order.";
