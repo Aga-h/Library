@@ -325,6 +325,16 @@
 
 ## Next
 
+- [ ] **Portal: one "today" agenda merging every dated thing** (user, 2026-12-08: "study de planner
+      var, dietin kendi düzeni var, self care in var; bu tarz takvim kullanan her şeyi ana ekranda
+      ortak bir takvimde mergele, gün gün ilerleyen; sağda baya iyi boş alan var"). Plan: right
+      column on the portal at xl (below Exchange on narrower screens), day nav via `/?day=`;
+      groups: Study planner (due that day, + overdue on today; tick = Completed), Diet (that day's
+      meals; tick = ate, changes from `balanceDay`, queued Diet item dropped), Skin Care (morning,
+      evening, shower; tick), and on today only SAT flashcards due and Wardrobe "wash now". Each
+      source fails alone (missing table → group hidden or read-only). Reuses the existing APIs.
+      Also: the Self Care card's description should mention skin care.
+
 - [x] **Media exchange: a queue, and three times the time** (user, 2026-11-11: "birden fazla
       gonderebilelim, siraya girsin; timer 3 katı her şey için; ekranda en son gönderilen ilk;
       hepsinin süresi aynı anda çalışsın"). One-open rule gone from send and inbox (50 unfinished
