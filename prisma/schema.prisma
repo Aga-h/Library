@@ -532,6 +532,18 @@ model WaterIntake {
   @@index([date])
 }
 
+/// Self Care → Skin Care: a step of the routine done on a date. The routine itself lives in the
+/// repo (lib/skin-care.ts); this only holds the ticks.
+model SkinCareCheck {
+  /// Local calendar date, as everywhere else that counts by the day.
+  date      DateTime @db.Date
+  /// The step's key in lib/skin-care.ts: "am:sunscreen", "pm:sa", "body:wash".
+  step      String
+  createdAt DateTime @default(now())
+
+  @@id([date, step])
+}
+
 // ─── FINANCES ────────────────────────────────────────────────────────────────
 
 model FinanceConfig {

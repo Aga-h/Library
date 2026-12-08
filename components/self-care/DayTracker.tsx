@@ -583,7 +583,7 @@ function Notes({ notes }: { notes: PlanNote[] }) {
   );
 }
 
-function Summary({ children }: { children: React.ReactNode }) {
+export function Summary({ children }: { children: React.ReactNode }) {
   return (
     <summary className="cursor-pointer py-2.5 sm:py-1 mb-2 text-xs font-bold text-gray-400 uppercase tracking-wide hover:text-gray-600">
       {children}
@@ -592,7 +592,7 @@ function Summary({ children }: { children: React.ReactNode }) {
 }
 
 /** A figure; with `done` and `of`, a bar showing how far toward it the day has come. */
-function Tile({ label, value, hint, done, of }: { label: string; value: string; hint?: string; done?: number; of?: number }) {
+export function Tile({ label, value, hint, done, of }: { label: string; value: string; hint?: string; done?: number; of?: number }) {
   const fraction = done === undefined || !of ? null : Math.min(done / of, 1);
   return (
     <div className="bg-white border border-gray-200 rounded-xl px-4 max-sm:px-3 py-3">

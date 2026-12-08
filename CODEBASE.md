@@ -1,6 +1,6 @@
 # MyPortal — architecture
 
-A personal hub: **Library**, **Self Care** (diet and wardrobe), **Finances**, **Study** and **Shopping**, behind one
+A personal hub: **Library**, **Self Care** (diet, skin care and wardrobe), **Finances**, **Study** and **Shopping**, behind one
 password. Next.js App Router on Vercel, Prisma against Supabase Postgres, Tailwind.
 
 This file covers how the pieces fit and the conventions that hold across them. For what is done
@@ -521,7 +521,7 @@ selectable, but no longer updated or checked. New work is built and checked in S
 app/
   (portal)          app/page.tsx — the four section cards
   library/…         eight media types, each list / detail / edit / new
-  self-care/…       the day's meals from the diet plan (/self-care, installable as "Diet", works offline); wardrobe/… garments and wash loads
+  self-care/…       the day's meals from the diet plan (/self-care, installable as "Diet", works offline); skin-care/ the day's routine, ticked off; wardrobe/… garments and wash loads
   finances/…        month view, plus /log (installable PWA)
   study/…           sessions, modules, stats, APs, SAT vocabulary
   shopping/…        shops by category (a metro map); a shop's page with its products; new / edit
@@ -562,6 +562,7 @@ scriptable/             the phone widgets (Diet, Water) for the Scriptable app, 
 | `stats.ts` | The fourteen stats and their presentation |
 | `shopping.ts` / `shopping-service.ts` | Shop addresses, names from domains, categories, line codes and colours / categories in use |
 | `wash-calculator.ts` | Care labels → machine settings |
+| `skin-care.ts` / `skin-care-service.ts` | The skin care routine, transcribed from the user's document: its steps, the weekly evening plan (SA / retinoid / empty) counted in weeks from `ROUTINE_START`, the products and the rest of its reference; `npm test` holds it to the routine's rules / a day's ticked steps, null until migration 044 has run |
 | `meal-plan.ts` / `meal-plans/*.ts` / `meal-plan-service.ts` | The diet plan's shape, which plan covers a day, how a tick names a meal and what the ticked meals add up to / one file per month, transcribed from the user's plan (a new month is a new file added to `MEAL_PLANS`; `npm test` checks its sums) / a day's ticks and water entries, null until migration 038 has run |
 | `finances.ts` / `finances-utils.ts` | Month maths and carryover |
 | `fund-sources.ts` / `fund-source-client.ts` | The Base / Extra pots: carryover, balances, queued-expense adjustment / the remembered card |

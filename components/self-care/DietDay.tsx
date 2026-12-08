@@ -11,12 +11,12 @@ import DayTracker from "@/components/self-care/DayTracker";
 
 // Spelled out rather than Intl: rendered on the server and again in the browser, the two must
 // match letter for letter, and Node's and Safari's date formats differ by a comma.
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+export const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = ["January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December"];
 
 const month = (key: DateKey) => MONTHS[Number(key.slice(5, 7)) - 1];
-const longDate = (key: DateKey) => `${WEEKDAYS[dayOfWeek(key)]} ${Number(key.slice(8))} ${month(key)} ${key.slice(0, 4)}`;
+export const longDate = (key: DateKey) => `${WEEKDAYS[dayOfWeek(key)]} ${Number(key.slice(8))} ${month(key)} ${key.slice(0, 4)}`;
 
 /** "22–31 October", or "26 October – 1 November" across a month end. */
 function rangeLabel(first: DateKey, last: DateKey): string {

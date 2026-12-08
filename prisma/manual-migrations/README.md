@@ -62,6 +62,7 @@ declares. Getting this backwards is what broke books and manga once already.
 | `041-meal-choices.sql` | Adds `status` (`ate` / `skipped`), `changes` (the add-ons and trims an eaten meal was eaten with) and `extras` (what was eaten on top) to `MealCheck`, so a meal can be skipped and the rest of the day rebalances. Existing rows default to eaten as planned. Additive — plain ticks keep working before it runs; skipping and extras wait for it. |
 | `042-media-shares.sql` | Creates `MediaShare`: media sent to a friend's site and received from it, with the receiver's deadline and when it was finished (`docs/media-exchange.md`). Additive, RLS on — run **before** (or right as) the deploy. The portal still opens without it and says the exchange is waiting for it. |
 | `043-gpa-announced.sql` | Adds `announced` to `GpaLesson`: the marks that are the announced result rather than a prediction. Empty by default, so existing marks stay predictions. Additive — the GPA page keeps working before it runs; the announced checkboxes wait for it. |
+| `044-skin-care.sql` | Creates `SkinCareCheck` (a step of the skin care routine ticked off on a date, named by its key in `lib/skin-care.ts`), RLS on. Additive — the Skin Care page shows the routine without it; only ticking steps off waits for it. Verified on the local copy of the schema: re-run is a no-op, `migrate diff` empty after. |
 
 ## How 019 was verified
 
