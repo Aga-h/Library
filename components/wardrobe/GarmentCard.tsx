@@ -6,7 +6,7 @@ import { washUrgency } from "@/lib/wash-calculator";
 interface Garment {
   id: string; name: string; type: string; brand: string | null;
   color: string | null; colorGroup: string; wornCount: number;
-  lastWashed: Date | null; image: string | null; materials: string; washMethod: string;
+  lastWashed: Date | null; createdAt: Date; image: string | null; materials: string; washMethod: string;
 }
 
 const TYPE_LABELS: Record<string, string> = {

@@ -3,7 +3,15 @@ import { planWashLoads, washUrgency } from "@/lib/wash-calculator";
 
 const COLOR_LABELS: Record<string, string> = {
   WHITE: "White", LIGHT: "Light colours", DARK: "Dark colours", VIVID: "Vivid colours", MIXED: "Mixed / unsorted",
+  DARK_VIVID: "Dark & bright colours",
 };
+
+/** Darks and brights share a load; say which of them this one holds. */
+function colorOf(items: Garment[]): string {
+  const groups = new Set(items.map((g) => g.colorGroup));
+  if (groups.has("DARK") && groups.has("VIVID")) return "DARK_VIVID";
+  return [...groups][0];
+}
 const METHOD_LABELS: Record<string, string> = {
   MACHINE: "Machine wash", HAND: "Hand wash", DRY_CLEAN: "Dry clean",
 };
@@ -16,6 +24,7 @@ const COLOR_SWATCH: Record<string, string> = {
   DARK: "bg-[#374151]",
   VIVID: "bg-gradient-to-br from-[#f472b6] via-[#facc15] to-[#60a5fa]",
   MIXED: "bg-gradient-to-r from-[#374151] via-[#d1d5db] to-[#ffffff]",
+  DARK_VIVID: "bg-gradient-to-br from-[#374151] via-[#374151] to-[#f472b6]",
 };
 
 const TYPE_LABELS: Record<string, string> = {
@@ -28,6 +37,7 @@ interface Garment {
   id: string; name: string; type: string; brand: string | null;
   colorGroup: string; materials: string; washMethod: string; maxTemp: string;
   washCycle: string; spinLevel: string; dryMethod: string; wornCount: number;
+  lastWashed?: Date | null; createdAt?: Date;
 }
 
 function urgencyBadge(g: Garment) {
@@ -68,8 +78,8 @@ export default function WashGroupsView({ garments }: { garments: Garment[] }) {
           <div className="px-4 sm:px-5 py-4 bg-gray-50 border-b border-gray-100 space-y-2">
             <div className="flex items-center justify-between gap-4 max-sm:flex-col max-sm:items-start max-sm:gap-3">
               <div className="flex items-center gap-x-2 gap-y-1 sm:gap-3 flex-wrap">
-                {load.colorGroup && <span className={`w-4 h-4 rounded-full flex-shrink-0 inline-block ${COLOR_SWATCH[load.colorGroup]}`} />}
-                <span className="font-semibold text-gray-800 text-sm">{load.colorGroup ? COLOR_LABELS[load.colorGroup] : "Dry cleaning"}</span>
+                {load.colorGroup && <span className={`w-4 h-4 rounded-full flex-shrink-0 inline-block ${COLOR_SWATCH[colorOf(load.items)]}`} />}
+                <span className="font-semibold text-gray-800 text-sm">{load.colorGroup ? COLOR_LABELS[colorOf(load.items)] : "Dry cleaning"}</span>
                 {load.method !== "DRY_CLEAN" && <Setting>{METHOD_LABELS[load.method]}</Setting>}
                 {load.method === "MACHINE" && <Setting>{load.cycle}</Setting>}
                 {load.temperature !== null && <Setting>{load.temperature}°C</Setting>}
@@ -87,6 +97,7 @@ export default function WashGroupsView({ garments }: { garments: Garment[] }) {
                 )}
               </div>
             </div>
+            {load.fill && <p className="text-xs text-gray-500">{load.fill}</p>}
             {load.airDry.length > 0 && (
               <p className="text-xs text-gray-500 break-words">
                 {load.airDry.length === load.items.length

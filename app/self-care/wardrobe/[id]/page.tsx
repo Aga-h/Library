@@ -39,6 +39,9 @@ export default async function GarmentDetailPage({ params }: RouteContext) {
     colorGroup: garment.colorGroup,
     type: garment.type,
     wornCount: garment.wornCount,
+    name: garment.name,
+    lastWashed: garment.lastWashed,
+    createdAt: garment.createdAt,
   });
 
   const lastWashedStr = garment.lastWashed
