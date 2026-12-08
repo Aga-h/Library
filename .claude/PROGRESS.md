@@ -303,6 +303,15 @@
 
 ## Next
 
+- [ ] **Self Care → Skin Care tab** (user, 2026-12-08: "self care in icine bir skin care kismi
+      eklenicek", from "Agah'ın Cilt Bakım Rutini", 8 Dec 2026). Owner's choices: week 1 starts
+      **Mon 14 Dec 2026**; steps are **ticked** per day (stored → migration 044). Plan: routine
+      transcribed in `lib/skin-care.ts` (English, like the site; product names as written),
+      evening active from the weekly plan (wk 1–2 empty; 3–4 SA Mon/Thu; 5–6 SA Mon/Wed/Fri;
+      7–8 + R Tue/Sat; 9+ R Tue/Thu/Sat; Sunday empty), caffeine from wk 2; `/self-care/skin-care`
+      with day nav, morning/evening/shower ticks, this week's nights, products and the rest in
+      folds; `SkinCareCheck` (044) + `PUT /api/self-care/skin-care`; `scripts/test-skin-care.mjs`.
+
 - [x] **Media exchange: a queue, and three times the time** (user, 2026-11-11: "birden fazla
       gonderebilelim, siraya girsin; timer 3 katı her şey için; ekranda en son gönderilen ilk;
       hepsinin süresi aynı anda çalışsın"). One-open rule gone from send and inbox (50 unfinished
