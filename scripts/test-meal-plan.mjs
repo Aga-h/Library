@@ -32,6 +32,7 @@ function checkMeals(meals, total, where) {
   }
 }
 
+const DEC = MEAL_PLANS[2];
 const seen = new Map();
 for (const plan of MEAL_PLANS) {
   const keys = Object.keys(plan.days).sort();
@@ -43,14 +44,17 @@ for (const plan of MEAL_PLANS) {
     ok(!seen.has(key), `${key}: only one plan covers it (also in ${seen.get(key)})`);
     seen.set(key, plan.title);
     checkMeals(day.meals, day.total, key);
-    // "Every day below lands within about 50 kcal of that."
-    ok(Math.abs(day.total.kcal - plan.target[day.kind]) <= 50,
-      `${key}: ${day.total.kcal} kcal is within 50 of the ${day.kind}-day target ${plan.target[day.kind]}`);
+    // October and November: "Every day below lands within about 50 kcal of that." December's days
+    // are its budget table's rows instead, checked below.
+    if (plan !== DEC) {
+      ok(Math.abs(day.total.kcal - plan.target[day.kind]) <= 50,
+        `${key}: ${day.total.kcal} kcal is within 50 of the ${day.kind}-day target ${plan.target[day.kind]}`);
+    }
   }
   // A missing day would just show "no plan" on the site; the plan runs without gaps.
   const { first, last } = planRange(plan);
   for (let k = first; k <= last; k = addDays(k, 1)) ok(plan.days[k], `${plan.title}: ${k} is in the plan`);
-  checkMeals(plan.home.meals, plan.home.total, `${plan.title} at home`);
+  if (plan.home) checkMeals(plan.home.meals, plan.home.total, `${plan.title} at home`);
   ok(plan.rules.length > 0, `${plan.title}: has its rules`);
 }
 
@@ -77,6 +81,35 @@ for (let k = "2026-11-14"; k <= "2026-11-21"; k = addDays(k, 1)) {
 eq(NOV.days["2026-11-16"].total, { kcal: 2030, protein: 158 }, "a gym day at home adds the rice and the fruit: 1,810 + 150 + 70");
 for (const key of ["2026-11-07", "2026-11-08", "2026-11-22", "2026-11-28", "2026-11-29"]) ok(NOV.days[key].home, `${key}: offers the at-home day`);
 ok(!NOV.days["2026-11-05"].home, "a November weekday at the cafeteria does not");
+
+// December: 8–31, gym Mon, Wed and Fri, no breakfast and no at-home day. Each day is its budget
+// row: gym ~1,935, rest weekdays ~1,810, weekends ~1,765, and 29–30 have 300 ml of SEK (+40).
+eq(planRange(DEC), { first: "2026-12-08", last: "2026-12-31" }, "December runs 8–31");
+eq(DEC.home, undefined, "December has no at-home day");
+for (const [key, day] of Object.entries(DEC.days)) {
+  const dow = dayOfWeek(key);
+  const kind = [1, 3, 5].includes(dow) ? "gym" : "rest";
+  eq(day.kind, kind, `${key}: gym days are Mon, Wed, Fri`);
+  const budget = kind === "gym" ? 1935 : dow === 0 || dow === 6 ? 1765 : 1810;
+  const sek300 = key === "2026-12-29" || key === "2026-12-30";
+  eq(day.total.kcal, budget + (sek300 ? 40 : 0), `${key}: the budget row's ${budget} kcal${sek300 ? " + 40 for 300 ml of SEK" : ""}`);
+  // "Protein: 120–130 g a day", and the two low days make it up with the extra SEK.
+  ok(day.total.protein >= 120 && day.total.protein <= (sek300 ? 136 : 130), `${key}: ${day.total.protein} g of protein is in range`);
+  ok(!day.home && day.meals.every((m) => m.time !== "Breakfast"), `${key}: no breakfast, no at-home day`);
+  const evening = day.meals.find((m) => m.time === "21:00");
+  ok(evening?.what.startsWith(sek300 ? "300 ml SEK" : "200 ml SEK"), `${key}: ${sek300 ? 300 : 200} ml of SEK at 21:00`);
+  // One shake a day: after training on gym days, at 16:00 on the others.
+  const shakes = day.meals.filter((m) => m.what.startsWith("Shake"));
+  eq(shakes.map((m) => m.time), [kind === "gym" ? "After training" : "16:00"], `${key}: one shake, at the right time`);
+  // The 11:00 snack is served on weekdays; at weekends the multivitamin goes with lunch.
+  const weekend = dow === 0 || dow === 6;
+  eq(day.meals.some((m) => m.time === "11:00"), !weekend, `${key}: 11:00 snack on weekdays only`);
+  ok(day.meals.some((m) => /multivitamin/i.test(m.what)), `${key}: the multivitamin`);
+}
+eq(DEC.days["2026-12-31"].occasion, "New Year's Eve", "31 Dec is New Year's Eve");
+eq(DEC.days["2026-12-09"].meals.map((m) => m.time), ["11:00", "Lunch", "16:00", "Training", "After training", "18:30 dinner", "21:00"],
+  "a gym day's rows, in order");
+eq(DEC.days["2026-12-12"].meals.map((m) => m.kcal), [875, 250, 550, 90], "a weekend: ½ side at lunch, shake, dinner, SEK");
 
 // Ticks name a meal by its row label, so no two rows a day can tick may share one.
 for (const plan of MEAL_PLANS) {
@@ -112,7 +145,10 @@ eq(mealDay("2026-11-04"), null, "nor the days before November's starts");
 eq(mealDay("2026-11-05")?.plan.title, "November Cut Plan", "Thu 5 Nov is November's first day");
 eq(mealDay("2026-11-05")?.day.total, { kcal: 1818, protein: 108 }, "…at 1,818 kcal");
 eq(mealDay("2026-11-26")?.day.total.protein, 99, "Thu 26 is the lowest-protein day");
-eq(mealDay("2026-12-01"), null, "December has no plan yet");
+eq(mealDay("2026-12-01"), null, "nor the days before December's starts");
+eq(mealDay("2026-12-08")?.plan.title, "December Nutrition Plan", "Tue 8 Dec is December's first day");
+eq(mealDay("2026-12-08")?.day.total, { kcal: 1810, protein: 126 }, "…a rest weekday, 1,810 kcal");
+eq(mealDay("2027-01-01"), null, "and nothing after it yet");
 eq(mealDay("2026-10-22", []), null, "no plans, no day");
 
 if (failures.length) {

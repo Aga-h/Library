@@ -220,7 +220,7 @@ export function balanceDay(day: MealDay, plan: Pick<MealPlan, "home" | "target">
     };
   });
 
-  const goal = { ...(followHome ? plan.home.total : day.total) };
+  const goal = { ...(followHome && plan.home ? plan.home.total : day.total) };
   const gymSkipped = day.kind === "gym" &&
     rows.some((r) => r.counted && slotOf(r.meal) === "gym" && r.state?.status === "skipped");
   if (gymSkipped) goal.kcal -= plan.target.gym - plan.target.rest;

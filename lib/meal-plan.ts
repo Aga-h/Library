@@ -12,6 +12,7 @@
 import type { DateKey } from "@/lib/dates";
 import { OCTOBER_2026 } from "@/lib/meal-plans/2026-10";
 import { NOVEMBER_2026 } from "@/lib/meal-plans/2026-11";
+import { DECEMBER_2026 } from "@/lib/meal-plans/2026-12";
 
 export type Meal = {
   /** The row's label in the plan: "07:30–08:40", "Lunch", "18:30 dinner". */
@@ -47,13 +48,13 @@ export type MealPlan = {
   waterNote: string;
   /** Keyed by date. */
   days: Record<DateKey, MealDay>;
-  /** The day to eat when home instead of at the cafeteria. Its numbers are estimates. */
-  home: { intro: string; meals: Meal[]; total: { kcal: number; protein: number }; tips: PlanNote[] };
+  /** The day to eat when home instead of at the cafeteria, where the plan has one. Its numbers are estimates. */
+  home?: { intro: string; meals: Meal[]; total: { kcal: number; protein: number }; tips: PlanNote[] };
   rules: PlanNote[];
 };
 
 /** Every plan, oldest first. A new month's plan is added here. */
-export const MEAL_PLANS: MealPlan[] = [OCTOBER_2026, NOVEMBER_2026];
+export const MEAL_PLANS: MealPlan[] = [OCTOBER_2026, NOVEMBER_2026, DECEMBER_2026];
 
 /** The plan covering `date`, with that day, or null when no plan has it. */
 export function mealDay(date: DateKey, plans: MealPlan[] = MEAL_PLANS): { plan: MealPlan; day: MealDay } | null {
@@ -71,7 +72,7 @@ export const mealKey = (meal: Meal, home = false): string => (home ? `home:${mea
 export function tickableMeals(day: MealDay, home: MealPlan["home"]): { key: string; meal: Meal }[] {
   return [
     ...day.meals.map((meal) => ({ key: mealKey(meal), meal })),
-    ...(day.home ? home.meals.map((meal) => ({ key: mealKey(meal, true), meal })) : []),
+    ...(day.home && home ? home.meals.map((meal) => ({ key: mealKey(meal, true), meal })) : []),
   ];
 }
 

@@ -390,7 +390,7 @@ export default function DayTracker({ date, plan, day, tracking, waiting, fromCac
         </p>
       )}
 
-      {day.home && (
+      {day.home && plan.home && (
         <details open={balance.followHome || undefined}>
           <Summary>Weekends at home</Summary>
           <div className="space-y-3">
