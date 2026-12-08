@@ -353,7 +353,7 @@
       "Weekly study goals" — overall + each module with a goal, time studied that week up to that
       day, bar and pace line (as the daily review). `COLOR_LABELS`/`COLOR_SWATCH`/`colorOf`/
       `METHOD_LABELS` exported from WashGroupsView. Display only, no migration. Checked in Chromium
-      390/1180/1366/1920 (today, 7 and 14 Dec, no goals, nothing due).
+      390/1180/1366/1920 (today, 7 and 14 Dec, no goals, nothing due). On `main` (e6d8872), deployed.
 
 - [x] **December diet plan** (user, 2026-12-08: "Aralık Beslenme Planı", "diet icin"): 8–31 Dec
       in `lib/meal-plans/2026-12.ts`, registered in `MEAL_PLANS`. Built from the plan's tables: each
