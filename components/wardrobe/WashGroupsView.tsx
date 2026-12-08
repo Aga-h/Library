@@ -1,24 +1,24 @@
 import Link from "next/link";
 import { planWashLoads, washUrgency } from "@/lib/wash-calculator";
 
-const COLOR_LABELS: Record<string, string> = {
+export const COLOR_LABELS: Record<string, string> = {
   WHITE: "White", LIGHT: "Light colours", DARK: "Dark colours", VIVID: "Vivid colours", MIXED: "Mixed / unsorted",
   DARK_VIVID: "Dark & bright colours",
 };
 
 /** Darks and brights share a load; say which of them this one holds. */
-function colorOf(items: Garment[]): string {
+export function colorOf(items: Pick<Garment, "colorGroup">[]): string {
   const groups = new Set(items.map((g) => g.colorGroup));
   if (groups.has("DARK") && groups.has("VIVID")) return "DARK_VIVID";
   return [...groups][0];
 }
-const METHOD_LABELS: Record<string, string> = {
+export const METHOD_LABELS: Record<string, string> = {
   MACHINE: "Machine wash", HAND: "Hand wash", DRY_CLEAN: "Dry clean",
 };
 
 // The garments' real colours, so fixed values rather than the theme's grays: on a dark look
 // "gray-700" is a light gray, which would show dark clothes as light.
-const COLOR_SWATCH: Record<string, string> = {
+export const COLOR_SWATCH: Record<string, string> = {
   WHITE: "bg-[#ffffff] border-2 border-[#d1d5db]",
   LIGHT: "bg-[#e5e7eb]",
   DARK: "bg-[#374151]",

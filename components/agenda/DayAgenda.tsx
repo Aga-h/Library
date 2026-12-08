@@ -4,14 +4,17 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { addDays } from "@/lib/dates";
-import type { Agenda } from "@/lib/agenda-service";
+import type { Agenda, AgendaLoad, GoalLine } from "@/lib/agenda-service";
+import { paceText } from "@/lib/goals";
 import { mealDay } from "@/lib/meal-plan";
 import { balanceDay, type MealState, type MealStates } from "@/lib/meal-adjust";
 import { dequeue, reach, tickId } from "@/lib/diet-queue";
 import { NIGHT_NAMES, ROUTINE_START, routineDay, type Step } from "@/lib/skin-care";
+import { formatDuration } from "@/lib/study";
 import { deadlineLabel, deadlineTone, type StudyTask } from "@/lib/study-tasks";
 import { longDate } from "@/components/self-care/DietDay";
 import { TONE } from "@/components/study/TaskRow";
+import { COLOR_LABELS, COLOR_SWATCH, colorOf, METHOD_LABELS } from "@/components/wardrobe/WashGroupsView";
 
 const errorOf = async (res: Response) => ((await res.json().catch(() => ({}))) as { error?: string }).error ?? "Something went wrong";
 
@@ -31,10 +34,11 @@ const withKey = (set: ReadonlySet<string>, key: string, on: boolean) => {
 /**
  * The portal's day: what every section has on it — the skin care morning, the diet plan's
  * meals, the study planner's deadlines (and, on today, what is overdue), the skin care evening,
- * and on today the flashcards due and the clothes due a wash — in the order the day runs. Each
- * thing is ticked off here through its own section's API, as on its own page; a part that can't
- * be ticked yet (a day ahead, a migration not run) shows without boxes. Keyed by date by the
- * portal, so moving to another day starts afresh.
+ * and on today the flashcards due and the first wash loads to run — in the order the day runs,
+ * with the week's study goals at the foot. Each thing is ticked off here through its own
+ * section's API, as on its own page; a part that can't be ticked yet (a day ahead, a migration
+ * not run) shows without boxes. Keyed by date by the portal, so moving to another day starts
+ * afresh.
  */
 export default function DayAgenda({ agenda, clock }: { agenda: Agenda; clock: string }) {
   const { date, today } = agenda;
@@ -208,18 +212,27 @@ export default function DayAgenda({ agenda, clock }: { agenda: Agenda; clock: st
           </Group>
         )}
 
-        {((flash && flashLeft > 0) || (agenda.washNow ?? 0) > 0) && (
+        {flash && flashLeft > 0 && (
           <Group title="Also today">
-            {flash && flashLeft > 0 && (
-              <LinkRow href="/study/sat-vocab/flashcards" title="SAT flashcards"
-                meta={`${flash.new} new · ${flash.learning} learning · ${flash.review} to review`} />
-            )}
-            {(agenda.washNow ?? 0) > 0 && (
-              <LinkRow href="/self-care/wardrobe?view=groups" title="Wardrobe"
-                meta={`${agenda.washNow} ${agenda.washNow === 1 ? "garment" : "garments"} to wash now`} />
+            <LinkRow href="/study/sat-vocab/flashcards" title="SAT flashcards"
+              meta={`${flash.new} new · ${flash.learning} learning · ${flash.review} to review`} />
+          </Group>
+        )}
+
+        {agenda.wash && (
+          <Group title="Wash loads" href={WASH_LOADS} note={agenda.wash.loads.length === 0 ? "Nothing due a wash." : undefined}>
+            {agenda.wash.loads.map((load) => <LoadRow key={load.key} load={load} />)}
+            {agenda.wash.more > 0 && (
+              <LinkRow href={WASH_LOADS} title={`${agenda.wash.more} more ${agenda.wash.more === 1 ? "load" : "loads"} with something due`}
+                meta="On the wardrobe's wash loads" />
             )}
           </Group>
         )}
+
+        <Group title="Weekly study goals" href="/study"
+          note={agenda.goals.length === 0 ? "No weekly goals set." : undefined}>
+          {agenda.goals.map((g) => <GoalRow key={g.key} goal={g} />)}
+        </Group>
       </div>
     </section>
   );
@@ -263,16 +276,53 @@ function Row({ title, meta, checked, onToggle }: { title: string; meta?: ReactNo
   );
 }
 
-function LinkRow({ href, title, meta }: { href: string; title: string; meta: string }) {
+function LinkRow({ href, title, meta, lead }: { href: string; title: string; meta: string; lead?: ReactNode }) {
   return (
     <li>
       <Link href={href} className="flex items-center gap-3 px-4 py-2.5 max-sm:py-3 hover:bg-gray-50 transition-colors">
+        {lead}
         <span className="min-w-0 flex-1">
           <span className="block text-sm text-gray-900">{title}</span>
-          <span className="block text-xs text-gray-500 mt-0.5">{meta}</span>
+          <span className="block text-xs text-gray-500 mt-0.5 break-words">{meta}</span>
         </span>
         <ArrowRight className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
       </Link>
+    </li>
+  );
+}
+
+const WASH_LOADS = "/self-care/wardrobe?view=groups";
+
+/** A load to run: its colour pile and settings, then what in it is due. */
+function LoadRow({ load }: { load: AgendaLoad }) {
+  const color = colorOf(load.items);
+  const due = load.items.filter((g) => g.due);
+  const title = load.method === "DRY_CLEAN"
+    ? "Dry cleaning"
+    : [COLOR_LABELS[color], load.method === "MACHINE" ? load.cycle : METHOD_LABELS[load.method], load.temperature !== null && `${load.temperature}°C`]
+      .filter(Boolean).join(" · ");
+  return (
+    <LinkRow href={WASH_LOADS} title={title}
+      lead={load.method !== "DRY_CLEAN" && <span className={`w-3 h-3 rounded-full flex-shrink-0 ${COLOR_SWATCH[color]}`} />}
+      meta={`${due.length} of ${load.items.length} due: ${due.map((g) => g.name).join(", ")}`} />
+  );
+}
+
+/** A weekly goal: time studied against it, and what finishing it takes. */
+function GoalRow({ goal }: { goal: GoalLine }) {
+  return (
+    <li className="px-4 py-2.5">
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        <span className="min-w-0 break-words text-gray-900">{goal.title}</span>
+        <span className="text-gray-500 tabular-nums whitespace-nowrap">
+          {formatDuration(goal.doneSeconds)} / {formatDuration(goal.goalSeconds)}
+        </span>
+      </div>
+      <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden mt-1.5" role="progressbar" aria-label={goal.title}
+        aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(goal.fraction * 100)}>
+        <div className={`h-full rounded-full ${goal.met ? "bg-emerald-500" : "bg-sky-500"}`} style={{ width: `${Math.round(goal.fraction * 100)}%` }} />
+      </div>
+      <p className="text-xs text-gray-500 mt-1">{paceText(goal, formatDuration)}</p>
     </li>
   );
 }
