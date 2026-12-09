@@ -161,7 +161,7 @@ export default function Flashcards({ initial }: { initial: DeckView }) {
                   ))}
                 </ol>
               </div>
-              <div ref={actions} className="scroll-mt-20 scroll-mb-4 border-t border-gray-100 bg-gray-50 px-4 py-4 grid grid-cols-4 gap-2 max-sm:px-3 max-sm:gap-1.5">
+              <div ref={actions} className="theme-card-actions scroll-mt-20 scroll-mb-4 border-t border-gray-100 bg-gray-50 px-4 py-4 grid grid-cols-4 gap-2 max-sm:px-3 max-sm:gap-1.5">
                 {RATINGS.map((r) => (
                   <button key={r} type="button" onClick={() => rate(r)} disabled={busy}
                     className={`flex flex-col items-center gap-0.5 text-white rounded-lg px-2 py-2.5 max-sm:py-3 text-sm font-semibold disabled:opacity-50 transition-colors ${RATING_STYLE[r]}`}>
@@ -173,7 +173,7 @@ export default function Flashcards({ initial }: { initial: DeckView }) {
               </div>
             </>
           ) : (
-            <div ref={actions} className="scroll-mt-20 scroll-mb-4 border-t border-gray-100 bg-gray-50 px-4 py-4">
+            <div ref={actions} className="theme-card-actions scroll-mt-20 scroll-mb-4 border-t border-gray-100 bg-gray-50 px-4 py-4">
               <button type="button" onClick={() => setShown(true)} disabled={busy}
                 className="w-full bg-gray-900 text-white px-4 py-3 rounded-lg text-sm font-semibold hover:bg-gray-700 disabled:opacity-50 transition-colors">
                 {busy ? <Loader2 className="w-4 h-4 animate-spin mx-auto" /> : <>Show answer <span className="hidden sm:inline text-xs font-normal opacity-70">· space</span></>}

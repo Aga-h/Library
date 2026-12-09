@@ -344,6 +344,18 @@
 
 ## Next
 
+- [x] **Flashcards page on Soft Club** (user, 2026-12-09, iPad screenshot of a running "sat
+      vocabulary practice" session on the SAT flashcards: "şurası düzgün gözükmüyo"). What was
+      wrong: on the navy running panel "Stop and bank it" was a near-white capsule with dark ink
+      on navy (unreadable); the WIS/DEX chips faded out into the navy with the end of their
+      word; the card's answer strip was a separate white bar inside the band, cutting the
+      buttons' glow at its sides; Hard (gray-600) and Easy (sky-600) had no glow. Fix, Soft Club
+      section of `app/themes.css` only: a capsule on `.bg-gray-900` is lit from within with light
+      ink; a stat chip there keeps its fill; `.theme-card-actions` (new hook on the two action
+      strips in `Flashcards.tsx`) has no bar of its own and its card lets the glow out; sky-600 and
+      gray-600 join the glow list. Same running panel on `/study` gets the fix too. Checked in
+      Chromium 1194×834 and 390 (card hidden/shown, running panel on both pages). No migration.
+
 - [x] **Skin care: the routine's 8 Dec revision** (user sent the updated "Agahın Cilt Bakım Rutini",
       "some changes in skin care"). Diff vs the first version: purchases spread over odd weeks
       (1: foaming cleanser + body lotion, which goes on the face too until week 5; 3: sunscreen +

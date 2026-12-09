@@ -413,6 +413,8 @@ h2.text-2xl,
 [data-theme="softclub"] .bg-emerald-600 { --sc-glow: var(--color-emerald-600); }
 [data-theme="softclub"] .bg-emerald-700 { --sc-glow: var(--color-emerald-700); }
 [data-theme="softclub"] .bg-sky-500 { --sc-glow: var(--color-sky-500); }
+[data-theme="softclub"] .bg-sky-600 { --sc-glow: var(--color-sky-600); }
+[data-theme="softclub"] .bg-gray-600 { --sc-glow: var(--color-gray-600); }
 [data-theme="softclub"] .bg-blue-600 { --sc-glow: var(--color-blue-600); }
 [data-theme="softclub"] .bg-blue-700 { --sc-glow: var(--color-blue-700); }
 /* A tinted box or strip becomes a bar of its colour fading out to the right, like the tracklist. */
@@ -434,8 +436,25 @@ h2.text-2xl,
   box-shadow: 0 0 6px 3px var(--sc-glow);
 }
 /* Solid coloured buttons glow and trail sideways like the navy plates. */
-[data-theme="softclub"] :is(.bg-red-500, .bg-red-600, .bg-red-700, .bg-amber-500, .bg-amber-600, .bg-yellow-500, .bg-green-600, .bg-green-700, .bg-emerald-500, .bg-emerald-600, .bg-emerald-700, .bg-sky-500, .bg-blue-600, .bg-blue-700):is(.rounded, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-full) {
+[data-theme="softclub"] :is(.bg-red-500, .bg-red-600, .bg-red-700, .bg-amber-500, .bg-amber-600, .bg-yellow-500, .bg-green-600, .bg-green-700, .bg-emerald-500, .bg-emerald-600, .bg-emerald-700, .bg-sky-500, .bg-sky-600, .bg-gray-600, .bg-blue-600, .bg-blue-700):is(.rounded, .rounded-md, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-full) {
   box-shadow: 0 0 6px 3px var(--sc-glow), -12px 0 10px -6px var(--sc-glow), 12px 0 10px -6px var(--sc-glow);
+}
+
+/* On the navy roll sign (a running study session) a stat chip keeps its fill: a bar fading out
+ * into the navy would take the end of its word with it. */
+[data-theme="softclub"] .bg-gray-900 span.rounded-md.border[class*=" bg-"] {
+  background: var(--sc-blob);
+  background-origin: border-box;
+  box-shadow: 0 0 6px 1px color-mix(in srgb, var(--sc-blob) 55%, transparent);
+}
+
+/* A flashcard's answer bar is part of its band, not a light bar of its own, and the band lets the
+ * buttons' glow and trailing ink out instead of cutting them off at its sides. */
+[data-theme="softclub"] .bg-gray-50.theme-card-actions {
+  background: none;
+}
+[data-theme="softclub"] .bg-white.overflow-hidden:has(> .theme-card-actions) {
+  overflow: visible;
 }
 
 /* Anything that floats over the page — a dialog, a dropdown, the look menu — has to be read over
@@ -529,6 +548,16 @@ h2.text-2xl,
 [data-theme="softclub"] :is(button, a).bg-white:is(.rounded-lg, .rounded-md, .rounded-full):hover:not(:disabled) {
   background-color: rgb(42 150 212 / 0.14);
   box-shadow: inset 0 0 0 1px #fff, 0 0 14px rgb(42 150 212 / 0.45);
+}
+/* On the navy roll sign the capsule is lit from within, with light ink: dark ink on navy can't be read. */
+[data-theme="softclub"] .bg-gray-900 :is(button, a).bg-white:is(.rounded-lg, .rounded-md, .rounded-full) {
+  color: #f4f8fb;
+  background-color: rgb(140 210 246 / 0.16);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 0 10px rgb(42 150 212 / 0.5);
+}
+[data-theme="softclub"] .bg-gray-900 :is(button, a).bg-white:is(.rounded-lg, .rounded-md, .rounded-full):hover:not(:disabled) {
+  background-color: rgb(140 210 246 / 0.28);
+  box-shadow: inset 0 0 0 1px #fff, 0 0 16px rgb(42 150 212 / 0.65);
 }
 /* A full-width choice — a quiz answer, a pick from a list — is a light bar, not a capsule. */
 [data-theme="softclub"] button.w-full.text-left.border:not([class*=" bg-"], [class^="bg-"]) {
