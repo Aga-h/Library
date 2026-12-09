@@ -362,6 +362,8 @@
       the three redirect tricks land on /library, `from=/study/tasks` kept, 10 pages 200, rating a
       flashcard sends Origin and saves, framing refused, no other CSP messages. Not done (bigger
       or the owner's call): sign out everywhere, passkeys/2FA, a strict nonce CSP.
+      On `main` (bff10a8), deployed; live on www.sadwankel.site: CSP served, cross-site and
+      `Origin: null` writes 403, same-site login and the widget token path unchanged.
 
 - [x] **Flashcards page on Soft Club** (user, 2026-12-09, iPad screenshot of a running "sat
       vocabulary practice" session on the SAT flashcards: "şurası düzgün gözükmüyo"). What was
@@ -1118,7 +1120,11 @@
   runs, ticks work as before and the ⋯ choices are hidden with a note; a skip queued offline before
   then waits on the phone and is sent once it has run.
 
-- **Move the site to sadwankel.site** (user, 2026-10-25). Code already uses `www.sadwankel.site`
+- **Move the site to sadwankel.site** (user, 2026-10-25). **2026-12-09: `www.sadwankel.site` serves the site
+  (apex 308s to www), but `otuzbir.world` and `www.otuzbir.world` answer Vercel's
+  DEPLOYMENT_NOT_FOUND (404), not the 308 to the new domain step 3 asks for** — old bookmarks,
+  home-screen apps and anything still pointed at the old domain (the nightly review, if `PORTAL_URL`
+  wasn't changed) hit that 404. Re-add them in Vercel → Domains as redirects to www.sadwankel.site. Code already uses `www.sadwankel.site`
   (Scriptable scripts, Open Library User-Agent). On 2026-10-25 DNS still pointed at Namecheap's
   parking page. In this order:
   1. Vercel → project → Settings → Domains: add `sadwankel.site` and `www.sadwankel.site`, apex
