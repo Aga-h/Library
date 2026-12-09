@@ -344,6 +344,16 @@
 
 ## Next
 
+- [ ] **Security hardening** (user, 2026-12-09: "what can we do to increase the security of the
+      site" → "do the things you can do"). Scope agreed: (1) Next 16.3.1 → patched 16.4.x +
+      `npm audit fix` (19 Next advisories, 6 critical, several in the public `/_next/image`);
+      (2) login `?from=/\evil.com` open redirect (resolve with the browser's URL parser, same
+      origin only); (3) login rate limit stored in Postgres (migration 045, in-memory until it
+      runs); (4) constant-time password compare; (7) basic CSP (frame-ancestors, object-src,
+      base-uri, form-action); (8) proxy refuses a write whose Origin is another site. Not in scope:
+      sign-out-everywhere, passkeys/2FA, strict nonce CSP; the account-side items (2FA on GitHub /
+      Vercel / Supabase / registrar) go under Blocked.
+
 - [x] **Flashcards page on Soft Club** (user, 2026-12-09, iPad screenshot of a running "sat
       vocabulary practice" session on the SAT flashcards: "şurası düzgün gözükmüyo"). What was
       wrong: on the navy running panel "Stop and bank it" was a near-white capsule with dark ink
