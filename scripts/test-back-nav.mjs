@@ -34,6 +34,10 @@ eq(normalizePath("/library/books/"), "/library/books", "a trailing slash is the 
 eq(normalizePath("/library/books?q=dune"), "/library/books?q=dune", "search is kept");
 eq(normalizePath("/library/books#notes"), "/library/books", "the hash is not a different page");
 eq(normalizePath("//evil.com"), null, "a protocol-relative URL is not in-site");
+eq(normalizePath("/\\evil.com"), null, "a backslash after the slash is protocol-relative to a browser");
+eq(normalizePath("/\t/evil.com"), null, "a tab the URL parser drops still leaves the site");
+eq(normalizePath("/\n/evil.com"), null, "…and a newline");
+eq(normalizePath("/%5Cevil.com"), "/%5Cevil.com", "an encoded backslash stays a path on this site");
 eq(normalizePath("https://evil.com/library"), null, "an absolute URL is not in-site");
 eq(normalizePath("http://portal.local/library"), null, "a full URL string is not accepted as a path");
 eq(normalizePath("/library/books/../../shopping"), "/shopping", "dot segments resolve before the path is stored");

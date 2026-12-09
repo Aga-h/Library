@@ -81,6 +81,28 @@ export async function verifySessionToken(token: string | undefined, secret: stri
   }
 }
 
+// ─── Writes from another site ────────────────────────────────────────────────
+
+const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+/**
+ * Whether a write was sent by a page on another site. The session cookie is SameSite=lax, which
+ * already keeps it off another site's POST; this is the second layer, the check Next makes for
+ * Server Actions: the Origin header against the host the request was sent to. A browser sends
+ * Origin with every write. Calls without one — the phone widgets, the friend's server, the nightly
+ * job — are not from a page, and their tokens are checked as before. `Origin: null` (a sandboxed
+ * frame, a redirect from elsewhere) is not this site.
+ */
+export function crossSiteWrite(method: string, origin: string | null, host: string | null): boolean {
+  if (!WRITE_METHODS.has(method) || origin === null) return false;
+  if (!host) return true;
+  try {
+    return new URL(origin).host !== host.toLowerCase();
+  } catch {
+    return true;
+  }
+}
+
 // ─── The nightly report's token ──────────────────────────────────────────────
 
 /**
@@ -108,10 +130,17 @@ export async function verifyReportToken(
   if (!header?.startsWith("Bearer ")) return false;
   const presented = header.slice("Bearer ".length).trim();
   if (presented === "") return false;
+  return sameSecret(presented, want);
+}
 
+/**
+ * Whether two secrets are equal, compared over their SHA-256 digests — always 32 bytes — with no
+ * early exit, so the time taken reveals neither the length nor where the first wrong character is.
+ */
+export async function sameSecret(presented: string, expected: string): Promise<boolean> {
   const [a, b] = await Promise.all([
     crypto.subtle.digest("SHA-256", encoder.encode(presented)),
-    crypto.subtle.digest("SHA-256", encoder.encode(want)),
+    crypto.subtle.digest("SHA-256", encoder.encode(expected)),
   ]);
   const x = new Uint8Array(a);
   const y = new Uint8Array(b);

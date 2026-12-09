@@ -3,15 +3,16 @@
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Library } from "lucide-react";
+import { normalizePath } from "@/lib/back-nav";
 import { Suspense } from "react";
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  // Only same-origin relative paths. "//evil.com" and "https://evil.com" are both absolute
-  // navigations, so an unvalidated ?from= turns this into a phishing redirect.
-  const rawFrom = searchParams.get("from");
-  const from = rawFrom && rawFrom.startsWith("/") && !rawFrom.startsWith("//") ? rawFrom : "/library";
+  // Only an in-site path. "//evil.com", "/\evil.com" and "/<tab>/evil.com" all navigate off the
+  // site, so an unvalidated ?from= turns this into a phishing redirect; normalizePath resolves it
+  // the way the browser will and refuses anything that leaves.
+  const from = normalizePath(searchParams.get("from") ?? "") ?? "/library";
 
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");

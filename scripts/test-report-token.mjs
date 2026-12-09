@@ -2,7 +2,7 @@
 // nothing, so a missing environment variable can never become an open endpoint.
 //
 // Run: node --experimental-strip-types scripts/test-report-token.mjs
-import { verifyReportToken, verifyWidgetToken, widgetMayCall, widgetTokenRefusal, WIDGET_ROUTES, REPORT_TOKEN_MIN_LENGTH, REPORT_PATH } from "../lib/session.ts";
+import { verifyReportToken, verifyWidgetToken, widgetMayCall, widgetTokenRefusal, WIDGET_ROUTES, REPORT_TOKEN_MIN_LENGTH, REPORT_PATH, sameSecret, crossSiteWrite } from "../lib/session.ts";
 
 let pass = 0;
 const failures = [];
@@ -55,6 +55,29 @@ ok(/no WIDGET_TOKEN/.test(widgetTokenRefusal("  ")), "…as does a blank one");
 ok(/no WIDGET_TOKEN/.test(widgetTokenRefusal("short")), "…and one too short to ever match");
 ok(/doesn't match/.test(widgetTokenRefusal(TOKEN)), "set on the site: says the two differ");
 ok(!widgetTokenRefusal(TOKEN).includes(TOKEN), "the message never carries the token");
+
+// The site password's comparison: exact, whatever the length.
+ok(await sameSecret("correct horse", "correct horse"), "the same password matches");
+ok(!(await sameSecret("correct hors", "correct horse")), "one character short fails");
+ok(!(await sameSecret("correct horse ", "correct horse")), "a trailing space is a different password");
+ok(!(await sameSecret("Correct horse", "correct horse")), "case matters");
+ok(!(await sameSecret("", "correct horse")), "empty fails");
+
+// Writes sent by another site's page are refused; reads and calls from no page are not.
+const HOST = "otuzbir.world";
+ok(!crossSiteWrite("POST", `https://${HOST}`, HOST), "a write from this site passes");
+ok(!crossSiteWrite("DELETE", `https://${HOST}`, "OTUZBIR.world"), "the host is matched without case");
+ok(!crossSiteWrite("POST", "http://localhost:3100", "localhost:3100"), "the port is part of the host");
+ok(crossSiteWrite("POST", "http://localhost:3000", "localhost:3100"), "…so another port is another site");
+ok(crossSiteWrite("POST", "https://evil.example", HOST), "a write from another site is refused");
+ok(crossSiteWrite("PUT", `https://${HOST}.evil.example`, HOST), "…however its name begins");
+ok(crossSiteWrite("PATCH", `https://www.${HOST}`, HOST), "…a subdomain included");
+ok(crossSiteWrite("POST", "null", HOST), "Origin: null is not this site");
+ok(crossSiteWrite("POST", `https://${HOST}`, null), "no host to compare: refused");
+ok(!crossSiteWrite("POST", null, HOST), "no Origin (widgets, the friend's server): passes on to the token checks");
+ok(!crossSiteWrite("GET", "https://evil.example", HOST), "reads are not writes");
+ok(!crossSiteWrite("HEAD", "https://evil.example", HOST), "…nor HEAD");
+ok(!crossSiteWrite("OPTIONS", "https://evil.example", HOST), "…nor a preflight");
 
 if (failures.length) {
   console.error(`${pass} passed, ${failures.length} failed\n`);

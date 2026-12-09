@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import {
-  REPORT_PATH, SESSION_COOKIE, friendMayCall, verifyFriendToken, verifyReportToken, verifySessionToken, verifyWidgetToken,
+  REPORT_PATH, SESSION_COOKIE, crossSiteWrite, friendMayCall, verifyFriendToken, verifyReportToken, verifySessionToken, verifyWidgetToken,
   widgetMayCall, widgetTokenRefusal,
 } from "@/lib/session";
 
@@ -28,6 +28,13 @@ function isPublic(pathname: string): boolean {
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Before anything else, the login included: a write from another site's page is refused whether
+  // or not the browser attached the session cookie.
+  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
+  if (crossSiteWrite(request.method, request.headers.get("origin"), host)) {
+    return NextResponse.json({ error: "Cross-site request refused" }, { status: 403 });
+  }
 
   if (isPublic(pathname)) return NextResponse.next();
   if (pathname.startsWith("/_next")) return NextResponse.next();

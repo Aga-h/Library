@@ -48,7 +48,18 @@ The session cookie holds an **HMAC-signed token** (`lib/session.ts`): a payload 
 expiry and a random `jti`, signed with `AUTH_SECRET` via Web Crypto. The cookie must never
 contain `AUTH_SECRET` itself — a leaked cookie would then *be* the environment secret,
 unrevocable and shared by every session. `POST /api/auth` checks the password against
-`AUTH_PASSWORD`, rate-limited; `DELETE /api/auth` logs out.
+`AUTH_PASSWORD` (`sameSecret`: SHA-256 digests, no early exit); `DELETE /api/auth` logs out.
+Ten attempts per IP per 15 minutes, counted in `LoginAttempt` (045) so every server instance shares
+the count and a cold start doesn't reset it; before 045 has run, each instance counts in memory.
+The login page's `?from=` goes through `normalizePath` (`lib/back-nav.ts`), so `/\evil.com` and
+`/<tab>/evil.com`, which browsers read as another host, fall back to `/library`.
+
+Before any of that, the proxy refuses (403) a POST/PUT/PATCH/DELETE whose `Origin` is not the
+host it was sent to (`crossSiteWrite`) — the check Next makes for Server Actions, on top of the
+SameSite=lax cookie. Calls with no `Origin` (widgets, the friend's server, the nightly job) are
+not from a page and go on to their token checks. `next.config.ts` adds a Content-Security-Policy
+with only the free parts (`frame-ancestors 'none'`, `object-src 'none'`, `base-uri`/`form-action
+'self'`); scripts are not restricted, because a nonce per request would make every page dynamic.
 
 One exception to "everything needs a session": the nightly review job has none, so it reads
 `GET /api/study/review` with `Authorization: Bearer <REPORT_TOKEN>` instead. The proxy lets that

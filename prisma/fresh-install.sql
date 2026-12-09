@@ -786,6 +786,15 @@ CREATE TABLE "MediaShare" (
     CONSTRAINT "MediaShare_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "LoginAttempt" (
+    "ip" TEXT NOT NULL,
+    "count" INTEGER NOT NULL,
+    "resetAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "LoginAttempt_pkey" PRIMARY KEY ("ip")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "Book_openLibraryId_key" ON "Book"("openLibraryId");
 
@@ -1162,3 +1171,4 @@ ALTER TABLE "VocabCard" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "VocabReview" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "GpaLesson" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "MediaShare" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE "LoginAttempt" ENABLE ROW LEVEL SECURITY;

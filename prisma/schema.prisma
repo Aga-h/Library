@@ -1135,3 +1135,16 @@ model MediaShare {
 
   @@index([direction, sentAt])
 }
+
+// ─── SITE: LOGIN ─────────────────────────────────────────────────────────────
+
+/// The login throttle: attempts per address in a 15-minute window. In the database because a
+/// counter in memory started over whenever a server instance started, and each instance kept its own.
+model LoginAttempt {
+  /// The caller's IP address, as the platform reports it.
+  ip      String   @id
+  /// Attempts in the current window, the one in progress included.
+  count   Int
+  /// When the window ends and the count starts over.
+  resetAt DateTime
+}
