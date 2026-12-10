@@ -23,7 +23,8 @@ never let a header wait on a count the body is about to read anyway — the list
 stats once through React `cache()` for both. `include`s load in the same query as their parent
 (Prisma's `relationJoins`, on in `schema.prisma`); without it every level of nesting was one more
 trip. A value read by several parts of one render (`openSession`) is wrapped in `cache()`. The pool
-holds 10 connections, since a page beyond its size waits a trip for a free one.
+holds 10 connections, since a page beyond its size waits a trip for a free one (5 behind
+Supabase's session pooler, which turns clients away past its own small pool).
 
 **Mutations go through route handlers,** not server actions. The client `fetch`es, then calls
 `router.refresh()`. Handlers are wrapped in `withErrors` (`lib/api-errors.ts`) so every failure

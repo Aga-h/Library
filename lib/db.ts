@@ -12,15 +12,22 @@ const globalForDb = globalThis as unknown as {
   __libraryDb?: PrismaClient;
 };
 
+// Supabase's session pooler (*.pooler.supabase.com, port 5432) turns clients away past its pool
+// size — 15 on the small plans — counted across every instance, so there each instance keeps the
+// five it always had. The transaction pooler (6543) and a direct connection have room for ten.
+const raw = process.env.DATABASE_URL ?? "";
+const url = URL.canParse(raw) ? new URL(raw) : null;
+const sessionPooler =
+  !!url && url.hostname.endsWith(".pooler.supabase.com") && (url.port || "5432") === "5432";
+
 const pool =
   globalForDb.__libraryPool ??
   new Pool({
     connectionString: process.env.DATABASE_URL!,
     // A page reads its parts side by side — the portal's day is twenty-odd queries — and every
     // query beyond the pool's size waits a whole round trip for a free connection. Five made the
-    // portal five rounds deep. Ten per instance stays well inside Supabase's connection limits for
-    // one person's traffic.
-    max: 10,
+    // portal five rounds deep.
+    max: sessionPooler ? 5 : 10,
     idleTimeoutMillis: 5_000,
     connectionTimeoutMillis: 5_000,
   });
