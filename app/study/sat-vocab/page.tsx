@@ -4,7 +4,7 @@ import Link from "next/link";
 import { GalleryHorizontalEnd, ListChecks, Zap } from "lucide-react";
 import { db } from "@/lib/db";
 import { listModules, openSession, toRunningView } from "@/lib/study-service";
-import { currentRun, nextQuestionView } from "@/lib/vocab-service";
+import { currentRun, questionView } from "@/lib/vocab-service";
 import SatVocabQuickStart from "@/components/study/SatVocabQuickStart";
 import VocabTest, { type Categories, type CategoryEntry } from "@/components/study/VocabTest";
 
@@ -21,8 +21,10 @@ export default async function SatVocabPage() {
   const questions = run?.questions ?? [];
   const answered = questions.filter((q) => q.verdict !== null).length;
 
-  // The first unanswered question is the one to show.
-  const question = run ? await nextQuestionView(run.id) : null;
+  // The first unanswered question is the one to show. The run's questions are already here, in
+  // order, so only its options are read.
+  const unanswered = questions.find((q) => q.verdict === null);
+  const question = unanswered ? await questionView(unanswered) : null;
 
   const categories: Categories = { DONE: [], AMBIGUOUS: [], TO_REVIEW: [] };
   for (const q of questions) {

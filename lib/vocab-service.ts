@@ -150,8 +150,18 @@ export async function nextQuestionView(runId: string): Promise<QuestionView | nu
     orderBy: { position: "asc" },
     include: { meaning: { include: { word: true } } },
   });
-  if (!next) return null;
+  return next ? questionView(next) : null;
+}
 
+type QuestionRow = {
+  id: string;
+  optionIds: string[];
+  meaning: { wordId: string; position: number; word: { word: string } };
+};
+
+/** A question already read (with its meaning and word) made ready to show — for a page that has
+ *  the run's questions in hand, which saves reading the next one again. */
+export async function questionView(next: QuestionRow): Promise<QuestionView> {
   // Option text lives on other words' meanings, so resolve just this question's four.
   const [options, senseCount] = await Promise.all([
     db.vocabMeaning.findMany({ where: { id: { in: next.optionIds } }, select: { id: true, text: true } }),

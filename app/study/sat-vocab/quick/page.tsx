@@ -9,15 +9,16 @@ import SatVocabQuickStart from "@/components/study/SatVocabQuickStart";
 
 export default async function QuickTestPage() {
   const now = new Date();
-  const [run, meaningCount, modules, runningSession] = await Promise.all([
+  const [run, meaningCount, modules, runningSession, poolIds] = await Promise.all([
     currentQuickRun(),
     db.vocabMeaning.count(),
     listModules(),
     openSession(),
+    // Read beside the rest rather than after it: no pool depends on them.
+    Promise.all(QUICK_POOLS.map((pool) => poolMeaningIds(pool))),
   ]);
-  const pools = await Promise.all(QUICK_POOLS.map(async (pool) => {
-    const ids = await poolMeaningIds(pool);
-    return { pool, label: QUICK_POOL_LABELS[pool], count: ids ? ids.size : meaningCount };
+  const pools = QUICK_POOLS.map((pool, i) => ({
+    pool, label: QUICK_POOL_LABELS[pool], count: poolIds[i] ? poolIds[i].size : meaningCount,
   }));
 
   const questions = run?.questions ?? [];
