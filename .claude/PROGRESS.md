@@ -55,8 +55,9 @@ Optimisation pass, 2026-12-10 (on `claude/cool-dirac-nt2iix`):
   (largest page chunk 17 KB gzipped), `loadMonth`'s upsert (no write when the row exists).
 - [x] **Merged to `main`** (8c83508), after merging in `main`'s SAT word list search. The pool is
       10 except behind Supabase's session pooler, where it stays 5 (read from DATABASE_URL, f7dfd6d).
-- [ ] **Library-wide search** (owner said yes, 2026-12-10): one box for books, anime, movies, TV,
-      manga, games, comics and articles.
+- [x] **Library-wide search** (owner said yes, 2026-12-10) — 49ef76f, on the branch: `/library/search`
+      under Dashboard, every type's matches as its own cards (10 a type + "All N in Books"); list
+      pages and the search now match `%` and `_` literally (`containsText`). Checked 1180 / 390.
 - [ ] **Download my data** (owner said yes, 2026-12-10): a button that saves every table as JSON.
 - [ ] Later, with the owner: the Supabase project's region (`vercel.json` pins functions to Tokyo
       `hnd1`) and DATABASE_URL's port (6543 or the session pooler's 5432).
