@@ -2,7 +2,7 @@
 // correct answer. Both are pure, and both decide whether the test is right or quietly wrong.
 //
 // Run: node --experimental-strip-types scripts/test-vocab.mjs
-import { parseWordList, formatWordList, buildQuestions, shuffle, OPTIONS_PER_QUESTION } from "../lib/vocab.ts";
+import { parseWordList, formatWordList, searchWords, buildQuestions, shuffle, OPTIONS_PER_QUESTION } from "../lib/vocab.ts";
 import { SAT_VOCAB_LIST, SAT_VOCAB_WORD_COUNT } from "../lib/sat-vocab-list.ts";
 
 let pass = 0;
@@ -197,6 +197,35 @@ eq(parseWordList(exported).words, [
 const builtinBack = parseWordList(formatWordList(builtin.words.flatMap((w) => w.meanings.map((meaning) => ({ word: w.word, meaning })))));
 eq(builtinBack.words, builtin.words, "the whole built-in list survives export and re-reading");
 eq(formatWordList([]), "", "nothing to export is an empty list");
+
+// ── searching the word list ──────────────────────────────────────────────────
+const LISTED = [
+  { word: "abase", meanings: [{ text: "to humiliate, degrade" }] },
+  { word: "abate", meanings: [{ text: "to reduce, lessen" }] },
+  { word: "debate", meanings: [{ text: "a formal discussion" }] },
+  { word: "façade", meanings: [{ text: "the wall of a building" }, { text: "a deceptive appearance" }] },
+  { word: "lessen", meanings: [{ text: "to make smaller" }] },
+  { word: "platitude", meanings: [{ text: "an uninspired remark, cliché" }] },
+];
+const found = (q) => searchWords(LISTED, q).map((w) => w.word);
+eq(found(""), LISTED.map((w) => w.word), "a blank search is the whole list");
+eq(found("   "), LISTED.map((w) => w.word), "…and so is one of spaces");
+eq(found("aba"), ["abase", "abate"], "a word's start finds it");
+eq(found("ABA"), ["abase", "abate"], "case is ignored");
+eq(found(" aba "), ["abase", "abate"], "surrounding spaces are ignored");
+eq(found("bate"), ["abate", "debate"], "the middle of a word finds it too");
+eq(found("lessen"), ["lessen", "abate"], "a word that starts with it comes before one found by its meaning");
+eq(found("bat"), ["abate", "debate"], "inside words, A to Z kept");
+eq(found("ate"), ["abate", "debate", "abase"], "a meaning-only match (humiliate) comes after the words");
+eq(found("deceptive"), ["façade"], "any meaning of a word finds it, not only the first");
+eq(found("facade"), ["façade"], "accents are ignored in the word");
+eq(found("cliche"), ["platitude"], "…and in the meaning");
+eq(found("façade"), ["façade"], "typing the accent still finds it");
+eq(found("zzz"), [], "nothing matches: an empty list");
+ok(searchWords(LISTED, "aba")[0] === LISTED[0], "the words themselves come back, not copies");
+eq(LISTED.map((w) => w.word), ["abase", "abate", "debate", "façade", "lessen", "platitude"], "the list given is left alone");
+const listedBuiltin = parseWordList(SAT_VOCAB_LIST).words.map((w) => ({ word: w.word, meanings: w.meanings.map((text) => ({ text })) }));
+ok(listedBuiltin.every((w) => searchWords(listedBuiltin, w.word).includes(w)), "every built-in word is found by its own spelling");
 
 if (failures.length) {
   console.error(`${pass} passed, ${failures.length} failed\n`);

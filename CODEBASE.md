@@ -353,6 +353,9 @@ A `VocabRun` is a sitting of the test, holding a `VocabQuestion` per meaning wit
 options. The three categories are the verdicts on the current run's questions, so starting a new
 run is what resets them. The rule that keeps the test honest: a question's distractors never
 include another sense of the same word, which would be a second correct answer.
+The word list (`/study/sat-vocab/words`) has a search over each word and its meanings, in the
+browser (`searchWords` in `lib/vocab.ts`: case and accents ignored, words starting with it first,
+then words containing it, then words found by a meaning).
 
 **Quick tests** (`/study/sat-vocab/quick`) are `VocabRun`s with `kind = QUICK`: up to 10–50 questions
 from one pool — all words, the full run's To Review or Ambiguous, meanings the full run hasn't asked
@@ -569,7 +572,7 @@ scriptable/             the phone widgets (Diet, Water) for the Scriptable app, 
 | `goals.ts` / `goal-schema.ts` | Weekly-goal arithmetic and its wording / the zod rule both goal routes share |
 | `review.ts` / `review-service.ts` | The daily review's rules — day boundaries, streaks, level-ups / its queries |
 | `leveling.ts` | The XP curve: `level = floor(k · ln(1 + xp/30k))`, k = 10 |
-| `vocab.ts` / `vocab-service.ts` | Parsing a pasted word list, and building the test / its Prisma side |
+| `vocab.ts` / `vocab-service.ts` | Parsing a pasted word list, searching it, and building the test / its Prisma side |
 | `stats.ts` | The fourteen stats and their presentation |
 | `shopping.ts` / `shopping-service.ts` | Shop addresses, names from domains, categories, line codes and colours / categories in use |
 | `wash-calculator.ts` | Care labels → machine settings |

@@ -115,6 +115,35 @@ export function formatWordList(entries: { word: string; meaning: string }[]): st
     .join("\n");
 }
 
+/** Lower case without accents, so "facade" finds "façade" and "CLICHE" finds "cliché". */
+function folded(text: string): string {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+/**
+ * The word list's search: the words whose spelling or any meaning contains the query, case and
+ * accents ignored. Words that start with it come first, then words that contain it, then words
+ * found only by a meaning — each group in the order given (the page's A to Z). A blank query is
+ * every word.
+ */
+export function searchWords<W extends { word: string; meanings: { text: string }[] }>(
+  words: readonly W[],
+  query: string,
+): W[] {
+  const q = folded(query.trim());
+  if (!q) return [...words];
+  const starts: W[] = [];
+  const contains: W[] = [];
+  const byMeaning: W[] = [];
+  for (const w of words) {
+    const word = folded(w.word);
+    if (word.startsWith(q)) starts.push(w);
+    else if (word.includes(q)) contains.push(w);
+    else if (w.meanings.some((m) => folded(m.text).includes(q))) byMeaning.push(w);
+  }
+  return [...starts, ...contains, ...byMeaning];
+}
+
 // ─── Building the test ───────────────────────────────────────────────────────
 
 export const OPTIONS_PER_QUESTION = 4;

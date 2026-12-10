@@ -5,6 +5,7 @@ import { ChevronLeft } from "lucide-react";
 import { db } from "@/lib/db";
 import { SAT_VOCAB_WORD_COUNT } from "@/lib/sat-vocab-list";
 import VocabImport from "@/components/study/VocabImport";
+import VocabWordList from "@/components/study/VocabWordList";
 
 export default async function VocabWordsPage() {
   const words = await db.vocabWord.findMany({
@@ -37,28 +38,13 @@ export default async function VocabWordsPage() {
       </section>
 
       {words.length > 0 && (
-        <section className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-          <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wide px-5 py-3 border-b border-gray-100">
-            In the list
-          </h3>
-          <ul className="divide-y divide-gray-50">
-            {words.map((word) => (
-              <li key={word.id} className="px-5 py-3">
-                <p className="font-semibold text-gray-900 text-sm">{word.word}</p>
-                <ol className="mt-1 space-y-0.5">
-                  {word.meanings.map((meaning) => (
-                    <li key={meaning.id} className="text-xs text-gray-500">
-                      {word.meanings.length > 1 && (
-                        <span className="text-gray-300 tabular-nums mr-1.5">{meaning.position}.</span>
-                      )}
-                      {meaning.text}
-                    </li>
-                  ))}
-                </ol>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <VocabWordList
+          words={words.map((w) => ({
+            id: w.id,
+            word: w.word,
+            meanings: w.meanings.map((m) => ({ id: m.id, position: m.position, text: m.text })),
+          }))}
+        />
       )}
     </div>
   );
