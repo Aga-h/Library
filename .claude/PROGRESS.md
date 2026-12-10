@@ -2,9 +2,8 @@
 
 **Goal:** Media library app (MyPortal) — feature work plus repo-wide audit fixes.
 **Branch:** work on `claude/cool-dirac-nt2iix`; `main` is the GitHub default and what Vercel deploys.
-**Updated:** 2026-12-10 — Optimisation pass, library-wide search and "Download my data" are on
-`main`. Region / pooler questions are for later (owner: "not available for 1 or 2 rn lets discuss
-later").
+**Updated:** 2026-12-10 — Building the three the owner picked ("1.2.3"): restore from a backup,
+database status, Soft Club contrast. Region / pooler questions are for later.
 **History:** this file was compacted on 2026-12-10. Every finished item's full write-up (what the
 owner asked, what was built, how it was checked) is in commit `275f034`'s copy:
 `git show 275f034:.claude/PROGRESS.md`.
@@ -72,6 +71,13 @@ Optimisation pass, 2026-12-10 (on `claude/cool-dirac-nt2iix`):
   would keep them, but `attachDatabasePool` keeps the function alive that long (Vercel bills it):
   the owner's call. A flashcard answer is 7 trips (5 are its transaction); one SQL statement could
   make it 4 — only worth it if the database stays far away.
+- [ ] **Soft Club contrast** (owner, 2026-12-10: "3"): `<label>` text cyan → `#17609f`, title
+      readout gray-500 → gray-600, brackets and glows stay cyan (soft-club.md §12 Known gaps).
+- [ ] **Database status** (owner: "2"): the site lists the hand-run SQL updates its database is
+      still missing (tables, columns, enum values the code expects), with the SQL to paste.
+- [ ] **Restore from a backup** (owner: "1"): the Backup section takes a backup file back. Default
+      chosen: adds back every row the site doesn't have, changes and deletes nothing; a dry run
+      shows what it would add first.
 - [ ] Later, with the owner: the Supabase project's region (`vercel.json` pins functions to Tokyo
       `hnd1`) and DATABASE_URL's port (6543 or the session pooler's 5432).
 
