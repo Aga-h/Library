@@ -2,10 +2,9 @@
 
 **Goal:** Media library app (MyPortal) — feature work plus repo-wide audit fixes.
 **Branch:** work on `claude/cool-dirac-nt2iix`; `main` is the GitHub default and what Vercel deploys.
-**Updated:** 2026-12-10 — Optimisation pass merged to `main` (8c83508, owner: "merge"). Now
-building the two features the owner said yes to ("i like three"): one search across the whole
-library, and a "download my data" backup. Region / pooler questions are for later (owner: "not
-available for 1 or 2 rn lets discuss later").
+**Updated:** 2026-12-10 — Optimisation pass, library-wide search and "Download my data" are on
+`main`. Region / pooler questions are for later (owner: "not available for 1 or 2 rn lets discuss
+later").
 **History:** this file was compacted on 2026-12-10. Every finished item's full write-up (what the
 owner asked, what was built, how it was checked) is in commit `275f034`'s copy:
 `git show 275f034:.claude/PROGRESS.md`.
@@ -55,10 +54,14 @@ Optimisation pass, 2026-12-10 (on `claude/cool-dirac-nt2iix`):
   (largest page chunk 17 KB gzipped), `loadMonth`'s upsert (no write when the row exists).
 - [x] **Merged to `main`** (8c83508), after merging in `main`'s SAT word list search. The pool is
       10 except behind Supabase's session pooler, where it stays 5 (read from DATABASE_URL, f7dfd6d).
-- [x] **Library-wide search** (owner said yes, 2026-12-10) — 49ef76f, on the branch: `/library/search`
-      under Dashboard, every type's matches as its own cards (10 a type + "All N in Books"); list
-      pages and the search now match `%` and `_` literally (`containsText`). Checked 1180 / 390.
-- [ ] **Download my data** (owner said yes, 2026-12-10): a button that saves every table as JSON.
+- [x] **Library-wide search** (owner said yes, 2026-12-10) — 49ef76f: `/library/search` under
+      Dashboard, every type's matches as its own cards (10 a type + "All N in Books"); list pages
+      and the search now match `%` and `_` literally (`containsText`). Checked 1180 / 390.
+- [x] **Download my data** (owner said yes, 2026-12-10) — 5dc0f19: portal → Backup → a JSON file of
+      every table (`GET /api/export`, streamed, `SELECT *` so pending migrations don't break it,
+      `LoginAttempt` left out). Checked: 47 tables / 29,889 rows equal to the DB, missing table
+      and column, a failing table cuts the file off, 401 signed out. No restore yet — ask if wanted.
+- Noticed, not changed: a NUL byte in a list page's `?q=` errors its grid (owner-only pages).
 - [ ] Later, with the owner: the Supabase project's region (`vercel.json` pins functions to Tokyo
       `hnd1`) and DATABASE_URL's port (6543 or the session pooler's 5432).
 
