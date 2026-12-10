@@ -9,9 +9,10 @@ import { MalError, entryDetails, mangaEntry, searchAnime, searchManga } from "@/
 import { BookCatalogError } from "@/lib/openlibrary";
 import { catalogDetails, searchCatalog } from "@/lib/book-catalog-service";
 import {
-  MAX_OPEN, dueFrom, fromAnime, fromBook, fromFilm, fromManga, fromShow, friendBaseUrl, isSourceId, shareMediaSchema,
+  MAX_OPEN, dueFrom, fromAnime, fromBook, fromFilm, fromManga, fromShow, friendBaseUrl, isSourceId,
   type ShareKind, type ShareMedia,
 } from "@/lib/media-share";
+import { shareMediaSchema } from "@/lib/media-share-schema";
 
 /** A catalogue said no: its own message and status, passed on to the portal. */
 export class ShareError extends Error {

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readJson, withErrors } from "@/lib/api-errors";
 import { isMissingTable } from "@/lib/prisma-errors";
-import { SHARE_NOT_READY, sendSchema } from "@/lib/media-share";
+import { SHARE_NOT_READY } from "@/lib/media-share";
+import { sendSchema } from "@/lib/media-share-schema";
 import { ShareError, sendToFriend } from "@/lib/media-share-service";
 
 export const maxDuration = 60;

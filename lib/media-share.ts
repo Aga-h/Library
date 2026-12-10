@@ -1,11 +1,11 @@
-// Sending media to a friend's site and back: what an item carries, how long the receiver gets
-// for it, and the checks on what the other site sends. Pure — the network and the database are in
-// lib/media-share-service.ts, and the wire format is written up in docs/media-exchange.md.
+// Sending media to a friend's site and back: what an item carries and how long the receiver gets
+// for it. Pure — the network and the database are in lib/media-share-service.ts, the checks on what
+// is posted in lib/media-share-schema.ts (apart, so the portal's client bundle doesn't carry zod),
+// and the wire format is written up in docs/media-exchange.md.
 //
 // Any number can be sent; they queue on the receiver's side, each with its own deadline running from
 // when it arrived. The deadline is worked out on the receiving site, from the item's length.
 
-import { z } from "zod";
 import type { TmdbDetails } from "@/lib/tmdb";
 import type { TmdbShowDetails } from "@/lib/tmdb-tv";
 import type { MalEntry } from "@/lib/mal";
@@ -268,43 +268,6 @@ export function isShareImage(src: string): boolean {
   }
   return isTmdbImage(src) || isMalImage(src) || isGoogleBooksImage(src);
 }
-
-// ─── What the other site sends ───────────────────────────────────────────────
-
-const shortText = (max: number) => z.string().trim().min(1).max(max);
-
-export const shareMediaSchema = z
-  .object({
-    kind: z.enum(SHARE_KINDS),
-    sourceId: z.string().max(40),
-    title: shortText(300),
-    altTitle: shortText(300).nullable(),
-    year: z.number().int().min(1000).max(3000).nullable(),
-    image: z.string().max(1000).nullable(),
-    creator: shortText(300).nullable(),
-    facts: z.array(shortText(120)).max(6),
-    lengthMinutes: z.number().int().positive().max(1_000_000).nullable(),
-    lengthLabel: shortText(120).nullable(),
-  })
-  .refine((m) => isSourceId(m.kind, m.sourceId), { message: "Bad catalogue id", path: ["sourceId"] })
-  // A cover from anywhere else is dropped rather than refusing the item.
-  .transform((m) => ({ ...m, image: m.image && isShareImage(m.image) ? m.image : null }));
-
-/** `POST /api/exchange/inbox` — something sent from the friend's site. */
-export const inboxSchema = z.object({
-  id: z.uuid(),
-  sentAt: z.iso.datetime({ offset: true }),
-  note: z.string().trim().max(NOTE_MAX).nullable(),
-  media: shareMediaSchema,
-});
-export type InboxBody = z.infer<typeof inboxSchema>;
-
-/** `POST /api/exchange/send` — from the portal's send sheet. */
-export const sendSchema = z.object({
-  kind: z.enum(SHARE_KINDS),
-  sourceId: z.string().trim().max(40),
-  note: z.string().trim().max(NOTE_MAX).optional().nullable(),
-});
 
 /** The friend's site's address: https, or http only for a site on this machine (testing). */
 export function friendBaseUrl(raw: string | undefined): string | null {

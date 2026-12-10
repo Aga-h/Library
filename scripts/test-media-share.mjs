@@ -4,8 +4,9 @@
 // Run: node --experimental-strip-types --import ./scripts/alias.mjs scripts/test-media-share.mjs
 import {
   allowanceDays, dueFrom, elapsedShare, formatMinutes, friendBaseUrl, fromAnime, fromBook, fromFilm, fromManga, fromShow,
-  inboxSchema, isShareImage, isSourceId, sendSchema, shareMediaSchema, sourceLink, timeLeft,
+  isShareImage, isSourceId, sourceLink, timeLeft,
 } from "../lib/media-share.ts";
+import { inboxSchema, sendSchema, shareMediaSchema } from "../lib/media-share-schema.ts";
 import { friendMayCall } from "../lib/session.ts";
 
 let pass = 0;

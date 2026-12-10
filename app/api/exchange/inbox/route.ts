@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { readJson, withErrors } from "@/lib/api-errors";
 import { isMissingTable } from "@/lib/prisma-errors";
 import { verifyFriendToken } from "@/lib/session";
-import { SHARE_NOT_READY, inboxSchema } from "@/lib/media-share";
+import { SHARE_NOT_READY } from "@/lib/media-share";
+import { inboxSchema } from "@/lib/media-share-schema";
 import { receive } from "@/lib/media-share-service";
 
 /**
