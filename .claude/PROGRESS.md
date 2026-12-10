@@ -37,11 +37,23 @@ Optimisation pass, 2026-12-10 (on `claude/cool-dirac-nt2iix`):
       grid side by side, `openSession` cached per render, Study reads the planner alongside, pool
       5 → 10. Local copy at 100 ms per trip: Books/Anime 420 → 109 ms, detail pages 313 → 110,
       Comics 315 → 108, Study 618 → 212, portal 531 → 217.
-- [ ] Rest of the audit: the remaining multi-trip pages (review, SAT vocabulary), API routes'
-      correctness, `aria-label`s on icon-only controls, `next/image` on detail pages, trigram
-      search indexes (needs a migration — ask), a single quiet test runner.
+- [x] **Bad input is a 400, not a 500** (0efb02a): a fuzz of 123 routes found 443 bad answers.
+      Every route reads its body with `readJson`, `withErrors` turns Postgres' "invalid text"
+      (a NUL byte) into 400 and a missing row into 404, list GETs reject an unknown status /
+      language / platform filter. What is left locally is the mirror and Steam routes' missing keys.
+- [x] **SAT vocabulary** one round trip less on the test and quick test pages (3f35e74); **daily
+      review** reads the run's answered count in its one batch (5147257).
+- [x] **Filter dropdowns named** for screen readers (30d069e) — a rendered sweep of every page at
+      1280 and 390 px now finds no unnamed control.
+- [x] **Covers from any site show on cards** (6adb577): a hand-entered cover from a host outside
+      `remotePatterns` was a broken 400 card. `lib/image-hosts.ts` names the optimised hosts once;
+      detail pages use `next/image` with `sizes`.
+- [x] **`npm test` is `scripts/run-tests.mjs`** (c8fe81b): finds every `scripts/test-*.mjs`, runs
+      them side by side, one line per pass, whole output on a failure; `npm test -- wash gpa`.
+- Looked at and left: trigram indexes (search is `ILIKE` on small tables, 0.4 ms), client bundles
+  (largest page chunk 17 KB gzipped), `loadMonth`'s upsert (no write when the row exists).
 - [ ] Ask the owner: deploy region (`vercel.json` pins functions to Tokyo `hnd1`; where is the
-      Supabase project?), merging to `main`, and any feature-level proposals.
+      Supabase project?), merging this branch to `main`, and feature-level proposals.
 
 ## Blocked / needs the user
 
