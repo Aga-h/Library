@@ -82,7 +82,11 @@ Optimisation pass, 2026-12-10 (on `claude/cool-dirac-nt2iix`):
       date, and a database behind on 034/037/045 + RLS (order, clipboard = file, 1180/390).
 - [ ] **Restore from a backup** (owner: "1"): the Backup section takes a backup file back. Default
       chosen: adds back every row the site doesn't have, changes and deletes nothing; a dry run
-      shows what it would add first.
+      shows what it would add first. In progress: `lib/restore.ts` written (file schema, FK order,
+      one `WITH … INSERT … ON CONFLICT DO NOTHING` per table via `json_populate_recordset`, which
+      reads ISO dates, JSON arrays and "{A,B}" enum arrays — checked in psql). Still to do:
+      `POST /api/restore` (gzip body, `?apply=1`, one transaction rolled back for the preview,
+      P2010 → 400 naming the table), `components/backup/RestoreBackup.tsx`, tests, checks.
 - [ ] Later, with the owner: the Supabase project's region (`vercel.json` pins functions to Tokyo
       `hnd1`) and DATABASE_URL's port (6543 or the session pooler's 5432). Soft Club: one step
       darker for the last contrast misses, and the light secondary greys (soft-club.md §12).
