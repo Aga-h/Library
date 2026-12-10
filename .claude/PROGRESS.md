@@ -52,8 +52,10 @@ Optimisation pass, 2026-12-10 (on `claude/cool-dirac-nt2iix`):
       them side by side, one line per pass, whole output on a failure; `npm test -- wash gpa`.
 - Looked at and left: trigram indexes (search is `ILIKE` on small tables, 0.4 ms), client bundles
   (largest page chunk 17 KB gzipped), `loadMonth`'s upsert (no write when the row exists).
-- [ ] Ask the owner: deploy region (`vercel.json` pins functions to Tokyo `hnd1`; where is the
-      Supabase project?), merging this branch to `main`, and feature-level proposals.
+- [ ] Asked the owner (2026-12-10), waiting: the Supabase project's region (`vercel.json` pins
+      functions to Tokyo `hnd1`), DATABASE_URL's port (6543 transaction pooler is fine with pool 10;
+      the session pooler caps clients low), merging this branch to `main`, and two feature ideas —
+      one search box across the whole library, and a "download my data" backup.
 
 ## Blocked / needs the user
 
