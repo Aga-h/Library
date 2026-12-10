@@ -33,7 +33,7 @@ async function xpThrough(date: DateKey): Promise<Record<string, number>> {
 const STREAK_LOOKBACK_DAYS = 400;
 
 export async function dailyReview(date: DateKey, now: Date = new Date()): Promise<DailyReview> {
-  const [sessions, running, totals, studiedDays, before, after, units, answers, run, goalMinutes, goalModules, byModule] =
+  const [sessions, running, totals, studiedDays, before, after, units, answers, run, answeredByRun, goalMinutes, goalModules, byModule] =
     await Promise.all([
       db.studySession.findMany({
         where: { date: fromKey(date), endedAt: { not: null } },
@@ -64,6 +64,13 @@ export async function dailyReview(date: DateKey, now: Date = new Date()): Promis
         orderBy: { startedAt: "desc" },
         select: { _count: { select: { questions: true } }, id: true },
       }),
+      // Answered questions per full run, read beside the run rather than after it: the latest run's
+      // entry is picked below. There are only ever a handful of full runs.
+      db.vocabQuestion.groupBy({
+        by: ["runId"],
+        where: { verdict: { not: null }, run: { kind: "FULL" } },
+        _count: true,
+      }),
       weeklyGoalMinutes(),
       db.module.findMany({
         where: { weeklyGoalMinutes: { not: null } },
@@ -81,9 +88,7 @@ export async function dailyReview(date: DateKey, now: Date = new Date()): Promis
 
   const gains = statGains(before, after);
 
-  const runAnswered = run
-    ? await db.vocabQuestion.count({ where: { runId: run.id, verdict: { not: null } } })
-    : 0;
+  const runAnswered = (run && answeredByRun.find((g) => g.runId === run.id)?._count) ?? 0;
 
   const vocab = tallyVocab(
     onLocalDate(answers, date, (q) => q.answeredAt).map((q) => ({
