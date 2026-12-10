@@ -98,6 +98,33 @@ Optimisation pass, 2026-12-10 (on `claude/cool-dirac-nt2iix`):
 
 - **Which SQL is still to run: see the portal's Database section** (from 2026-12-10). It checks the
   live database, so the "run …sql" items below may already be done; it lists only what is missing.
+  Skin Care's ticks (044) are needed by Mon 14 Dec, when the routine's week 1 starts.
+
+- **Nightly study review fails with 401** (checked 2026-12-10: the 9 Dec run got 401 from
+  `https://www.sadwankel.site/api/study/review`). The Default environment's network secret (named
+  `www.otuzbir.world`) is sent only to `otuzbir.world` and `www.otuzbir.world`, so the new address
+  never gets the token. Fix, either: claude.ai/code in a browser or the desktop app (not the iPad
+  app) → the "Default" cloud button → gear → Network secrets → add `www.sadwankel.site` and
+  `sadwankel.site` to that secret's allowed websites; or have a session open the secure credential
+  form and save `REPORT_TOKEN`'s value (Vercel → Environment Variables) for `www.sadwankel.site`.
+  If Vercel won't show the value, set a new one (32+ characters), redeploy, and use that.
+  `PORTAL_URL` is `http://www.sadwankel.site`, which works: the routine follows the redirect.
+
+- **Old domain: `otuzbir.world` and `www.otuzbir.world` answer Vercel's DEPLOYMENT_NOT_FOUND (404)**
+  (seen 2026-12-09, again 2026-12-10). `www.sadwankel.site` serves the site and `sadwankel.site`
+  308s to it; old bookmarks and home-screen apps hit the 404. Careful: the Diet and expense queues
+  drop an entry when the site answers 404 (`decideFromStatus`: "it will never take it"). An old
+  home-screen app already showing its saved page (opened offline, or left in the app switcher)
+  sends when it comes back online or to the front, gets the 404, and drops what it held. Don't use
+  those apps until step 1. A 308 keeps entries but can't deliver them (another origin, no cookie).
+  In this order:
+  1. Vercel → project → Settings → Domains: add both old domains back, serving Production (no
+     redirect yet).
+  2. Open any home-screen app added from the old address once online, so it sends what it holds
+     (sign in if asked). Then delete it and add it again from `www.sadwankel.site/self-care` (Diet)
+     or `/finances/log` (expenses), signing in once in each. The look is chosen per domain too.
+  3. Then set both old domains to 308-redirect to `www.sadwankel.site`. Keep the registration a while.
+  Supabase needs nothing. The code already uses `www.sadwankel.site`.
 
 - **Login throttle: run `prisma/manual-migrations/045-login-attempts.sql`** in the Supabase SQL
   Editor. Additive (one table), safe to re-run. Until then logging in works and the limit is counted
@@ -130,28 +157,6 @@ Optimisation pass, 2026-12-10 (on `claude/cool-dirac-nt2iix`):
   Additive (three columns on `MealCheck`, existing ticks become "ate"), safe to re-run. Until it
   runs, ticks work as before and the ⋯ choices are hidden with a note; a skip queued offline before
   then waits on the phone and is sent once it has run.
-
-- **Move the site to sadwankel.site** (user, 2026-10-25). **2026-12-09: `www.sadwankel.site` serves the site
-  (apex 308s to www), but `otuzbir.world` and `www.otuzbir.world` answer Vercel's
-  DEPLOYMENT_NOT_FOUND (404), not the 308 to the new domain step 3 asks for** — old bookmarks,
-  home-screen apps and anything still pointed at the old domain (the nightly review, if `PORTAL_URL`
-  wasn't changed) hit that 404. Re-add them in Vercel → Domains as redirects to www.sadwankel.site. Code already uses `www.sadwankel.site`
-  (Scriptable scripts, Open Library User-Agent). On 2026-10-25 DNS still pointed at Namecheap's
-  parking page. In this order:
-  1. Vercel → project → Settings → Domains: add `sadwankel.site` and `www.sadwankel.site`, apex
-     redirecting to www (as otuzbir.world does). Copy the DNS records it shows.
-  2. Namecheap → sadwankel.site → Advanced DNS: delete the parking/URL-redirect records, add the
-     records Vercel shows (`A @` and `CNAME www`). Wait until Vercel says Valid Configuration.
-  3. Vercel: change `otuzbir.world` / `www.otuzbir.world` to 308-redirect to `www.sadwankel.site`.
-     Keep them (and the registration) for a while — old bookmarks and home-screen apps use them.
-  4. Claude environment Default (claude.ai/code → Default → gear): `PORTAL_URL` =
-     `https://www.sadwankel.site`; Network secrets → the review token's Allowed websites: add
-     `sadwankel.site` and `www.sadwankel.site` (else the nightly review gets 401); if Network
-     access is Custom, add both there too. The routine prompt reads `PORTAL_URL` — no change.
-  5. Devices: sign in again on the new domain (cookies are per host). Open the old Diet and
-     expense apps once online so queued entries sync, then delete them and re-add from
-     `www.sadwankel.site/self-care` and `/finances/log`. Theme choice is per domain too.
-  Supabase needs nothing (no Supabase Auth; storage is server-side). No env var holds the domain.
 
 - **Study planner: run `prisma/manual-migrations/039-study-tasks.sql`** in the Supabase SQL Editor.
   Additive, RLS on, safe to re-run. It creates subjects, categories, tasks and steps, and loads
@@ -205,33 +210,9 @@ Optimisation pass, 2026-12-10 (on `claude/cool-dirac-nt2iix`):
 - **Network access is now Full** on the Default environment (user changed it 2026-10-01) — it
   applied to the running session immediately.
 
-- **Set up the nightly review** (the routine fires regardless and reports what is missing):
-  1. Vercel → project → Settings → Environment Variables: `REPORT_TOKEN` = 32+ random chars,
-     then **redeploy** (env changes only reach new deployments).
-  2. Claude environment **Default** (the routine's): edited ONLY from claude.ai/code in a browser
-     or the desktop app — the cloud "Default" button above a new session's message box → gear
-     icon. NOT from inside a session, and not from the iPad app (the gear is hover-only). Add env
-     vars `REPORT_TOKEN` (same as Vercel) and `PORTAL_URL` (site address, no trailing slash).
-  3. Same dialog → Network access → Custom → add the site's host to Allowed domains, keeping
-     "Also include default list of common package managers" ticked. Trusted (the default)
-     denies `*.vercel.app` (proxy 403, verified).
-  User reported steps 2–3 done on 2026-09-24; a manual test run was fired
-  (session `cse_01G3vT8cDNyiXCTVyJFZQUpA`) — its transcript shows which step, if any, still fails.
-
-- **Nightly review: fixed 2026-10-02.** `PORTAL_URL` (Default environment) is the bare domain, which
-  308-redirects to www; the routine's curl didn't follow it, so every run got a 308 instead of the
-  review (and following it drops the Authorization header across hosts → 401). The routine prompt
-  (trig_01CmCeMSpvvCU2xYoyRyNjQy) now resolves the final host without the token, then sends the
-  token there. Verified from this environment: HTTP 200 with the day's JSON. Nothing for the user to
-  do; optionally set `PORTAL_URL` to the www address.
-
 - **Set the GitHub repo description.** There is no tool for it here; it is Settings → General.
   Suggested: "Personal hub — media library, wardrobe, finances, calendar and a task tracker that
   levels stats. Next.js, Prisma, Supabase."
-
-- **Provide the production URL.** It is recorded nowhere in the repo, so the deploy of the
-  hierarchy work has never been checked in the browser — only proven correct locally. It is
-  also needed to give exact PWA install instructions.
 
 - **Optional: `prisma/manual-migrations/021-drop-comic-credits-and-dates.sql`** — drops the
   three comic columns. Destructive (their data is deleted) and only AFTER the deploy is live.
