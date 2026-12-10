@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
-import { BookMarked, HeartPulse, Wallet, GraduationCap, ShoppingBag, ArrowRight } from "lucide-react";
+import { BookMarked, HeartPulse, Wallet, GraduationCap, ShoppingBag, ArrowRight, Download } from "lucide-react";
 import ThemePicker from "@/components/ui/ThemePicker";
 import MediaExchange from "@/components/exchange/MediaExchange";
 import { exchangeState } from "@/lib/media-share-service";
@@ -121,6 +121,16 @@ export default async function PortalPage({ searchParams }: { searchParams: Promi
         <section className="max-w-4xl min-w-0 mt-4 xl:col-start-1">
           <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Look</h2>
           <ThemePicker />
+        </section>
+
+        <section className="max-w-4xl min-w-0 xl:col-start-1">
+          <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Backup</h2>
+          {/* A plain link: the route answers with a file, so the browser saves it (on an iPad, to Files). */}
+          <a href="/api/export" download
+            className="inline-flex items-center gap-2 max-sm:min-h-10 border border-gray-200 text-gray-700 px-3 py-2 rounded-lg text-sm font-semibold hover:bg-gray-50 transition-colors">
+            <Download className="w-4 h-4" /> Download my data
+          </a>
+          <p className="text-sm text-gray-500 mt-2">Everything on the site as one file, to keep somewhere safe.</p>
         </section>
       </main>
     </div>
