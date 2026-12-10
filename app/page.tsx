@@ -8,6 +8,7 @@ import MediaExchange from "@/components/exchange/MediaExchange";
 import { exchangeState } from "@/lib/media-share-service";
 import DayAgenda from "@/components/agenda/DayAgenda";
 import DatabaseStatus from "@/components/database/DatabaseStatus";
+import RestoreBackup from "@/components/backup/RestoreBackup";
 import { agenda } from "@/lib/agenda-service";
 import { clockKey, isDateKey, todayKey, type DateKey } from "@/lib/dates";
 
@@ -133,6 +134,7 @@ export default async function PortalPage({ searchParams }: { searchParams: Promi
             <Download className="w-4 h-4" /> Download my data
           </a>
           <p className="text-sm text-gray-500 mt-2">Everything on the site as one file, to keep somewhere safe.</p>
+          <RestoreBackup />
         </section>
 
         {/* Streamed in after the rest: it reads the database's catalog, and the page needn't wait. */}

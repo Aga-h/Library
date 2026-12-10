@@ -55,3 +55,16 @@ export function isInvalidText(e: unknown): boolean {
     ?.driverAdapterError?.cause;
   return cause?.code === "22021";
 }
+
+/**
+ * A raw query refused a row (Postgres classes 22 and 23: a value of the wrong type, a required one
+ * missing, a broken rule): Postgres's own message, which names the value or column. Null otherwise.
+ */
+export function refusedRow(e: unknown): string | null {
+  if ((e as { code?: unknown } | null)?.code !== "P2010") return null;
+  const cause = (e as { meta?: { driverAdapterError?: { cause?: { originalCode?: unknown; originalMessage?: unknown } } } })
+    .meta?.driverAdapterError?.cause;
+  return typeof cause?.originalCode === "string" && /^2[23]/.test(cause.originalCode) && typeof cause.originalMessage === "string"
+    ? cause.originalMessage
+    : null;
+}

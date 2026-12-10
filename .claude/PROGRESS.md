@@ -2,8 +2,8 @@
 
 **Goal:** Media library app (MyPortal) — feature work plus repo-wide audit fixes.
 **Branch:** work on `claude/cool-dirac-nt2iix`; `main` is the GitHub default and what Vercel deploys.
-**Updated:** 2026-12-10 — Building the three the owner picked ("1.2.3"): restore from a backup,
-database status, Soft Club contrast. Region / pooler questions are for later.
+**Updated:** 2026-12-10 — The three the owner picked ("1.2.3") are on `main`: restore from a
+backup, database status, Soft Club contrast. Region / pooler questions are for later.
 **History:** this file was compacted on 2026-12-10. Every finished item's full write-up (what the
 owner asked, what was built, how it was checked) is in commit `275f034`'s copy:
 `git show 275f034:.claude/PROGRESS.md`.
@@ -11,7 +11,7 @@ owner asked, what was built, how it was checked) is in commit `275f034`'s copy:
 ## Done
 
 Features on `main`, newest first (details in `275f034`'s copy and `git log`):
-"Download my data" backup (portal) · library-wide search · optimisation pass (Next below) · SAT word list search (word or meaning, accents ignored; 658d330, another session) · security hardening (Next 16.4.6, login redirect, DB login throttle, cross-site writes, CSP) ·
+restore from a backup and database status (portal) · Soft Club contrast · "Download my data" backup (portal) · library-wide search · optimisation pass (Next below) · SAT word list search (word or meaning, accents ignored; 658d330, another session) · security hardening (Next 16.4.6, login redirect, DB login throttle, cross-site writes, CSP) ·
 flashcards on Soft Club · skin care routine + its 8 Dec revision · portal day agenda (every section's
 to-dos, wash loads, weekly study goals) · December / November diet plans · wardrobe wash advice
 aligned to the laundry guide · GPA calculator + announced marks · media exchange with a friend's site
@@ -80,13 +80,16 @@ Optimisation pass, 2026-12-10 (on `claude/cool-dirac-nt2iix`):
       the files in `prisma/manual-migrations/` that add what is missing, in order, each with Copy
       SQL and the SQL shown; row level security off is one generated line a table. Checked: up to
       date, and a database behind on 034/037/045 + RLS (order, clipboard = file, 1180/390).
-- [ ] **Restore from a backup** (owner: "1"): the Backup section takes a backup file back. Default
-      chosen: adds back every row the site doesn't have, changes and deletes nothing; a dry run
-      shows what it would add first. In progress: `lib/restore.ts` written (file schema, FK order,
-      one `WITH … INSERT … ON CONFLICT DO NOTHING` per table via `json_populate_recordset`, which
-      reads ISO dates, JSON arrays and "{A,B}" enum arrays — checked in psql). Still to do:
-      `POST /api/restore` (gzip body, `?apply=1`, one transaction rolled back for the preview,
-      P2010 → 400 naming the table), `components/backup/RestoreBackup.tsx`, tests, checks.
+- [x] **Restore from a backup** (owner: "1"): portal → Backup → Restore from a backup. Default
+      chosen: adds back every row of the file the site doesn't have, changes and deletes nothing;
+      it shows what it would add first (a dry run, rolled back), then "Restore N rows". Checked on
+      the local test database (29,890 rows): 1,086 deleted rows (a vocab run with its 1,069
+      questions, a comic publisher with everything under it, a shop, study sessions, XP, an
+      expense) came back and a re-export matched the original row for row; a second restore adds
+      0; an edited row stays edited; a refused row → 400, nothing kept; not a backup / bad gzip /
+      cut short → 400; 1180 / 390. Up to 4.5 MB gzipped a request (the test data's 8.9 MB file
+      packs to 1.5). Limit: a deleted series, universe, module, subject or category comes back,
+      but the rows that pointed at it stay unlinked (rows already here are never changed).
 - [ ] Later, with the owner: the Supabase project's region (`vercel.json` pins functions to Tokyo
       `hnd1`) and DATABASE_URL's port (6543 or the session pooler's 5432). Soft Club: one step
       darker for the last contrast misses, and the light secondary greys (soft-club.md §12).
