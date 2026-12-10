@@ -11,9 +11,13 @@ import DeleteEntityButton from "@/components/ui/DeleteEntityButton";
 
 export default async function EditShopPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const shop = await db.shop.findUnique({ where: { id }, include: { _count: { select: { products: true } } } });
+  // Side by side: the categories don't depend on the shop.
+  const [shop, inUse] = await Promise.all([
+    db.shop.findUnique({ where: { id }, include: { _count: { select: { products: true } } } }),
+    categoriesInUse(),
+  ]);
   if (!shop) notFound();
-  const categories = categoryOptions(await categoriesInUse());
+  const categories = categoryOptions(inUse);
 
   return (
     <div className="max-w-2xl mx-auto">

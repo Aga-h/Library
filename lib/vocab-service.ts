@@ -1,5 +1,6 @@
 // Database side of the vocabulary test. Pure rules live in lib/vocab.ts.
 
+import { cache } from "react";
 import type { VocabVerdict } from "@prisma/client";
 import { db } from "@/lib/db";
 import { SAT_VOCAB_LIST } from "@/lib/sat-vocab-list";
@@ -231,6 +232,11 @@ export async function currentQuickRun() {
   });
 }
 
+/** The latest full run, once per render however many pools ask for it (`cache` passes straight
+ *  through outside one, as in a route handler). */
+const latestFullRun = cache(() =>
+  db.vocabRun.findFirst({ where: { kind: "FULL" }, orderBy: { startedAt: "desc" }, select: { id: true } }));
+
 /** The meanings a pool holds — what a quick test may ask about. */
 export async function poolMeaningIds(pool: QuickPool): Promise<Set<string> | null> {
   if (pool === "all") return null;
@@ -241,16 +247,18 @@ export async function poolMeaningIds(pool: QuickPool): Promise<Set<string> | nul
     });
     return new Set(meanings.map((m) => m.id));
   }
-  const run = await db.vocabRun.findFirst({ where: { kind: "FULL" }, orderBy: { startedAt: "desc" }, select: { id: true } });
+  const run = await latestFullRun();
   if (pool === "unasked") {
     // Everything, until a full test has been started; then what it hasn't asked yet.
     if (!run) return null;
-    const asked = await db.vocabQuestion.findMany({
-      where: { runId: run.id, chosenId: { not: null } },
-      select: { meaningId: true },
-    });
+    const [asked, all] = await Promise.all([
+      db.vocabQuestion.findMany({
+        where: { runId: run.id, chosenId: { not: null } },
+        select: { meaningId: true },
+      }),
+      db.vocabMeaning.findMany({ select: { id: true } }),
+    ]);
     const done = new Set(asked.map((q) => q.meaningId));
-    const all = await db.vocabMeaning.findMany({ select: { id: true } });
     return new Set(all.map((m) => m.id).filter((id) => !done.has(id)));
   }
   if (!run) return new Set();

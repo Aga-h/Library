@@ -17,17 +17,18 @@ export class FlashcardError extends Error {
 
 /**
  * Makes a card for every word that has none yet — on first use, and after words are imported.
- * New cards come in a random order, fixed now, after any already waiting.
+ * New cards come in a random order, fixed now, after any already waiting. True if it made any.
  */
-export async function ensureCards(): Promise<void> {
+export async function ensureCards(): Promise<boolean> {
   const missing = await db.vocabWord.findMany({ where: { card: null }, select: { id: true } });
-  if (missing.length === 0) return;
+  if (missing.length === 0) return false;
   const last = await db.vocabCard.aggregate({ _max: { newOrder: true } });
   const start = (last._max.newOrder ?? 0) + 1;
   await db.vocabCard.createMany({
     data: shuffle(missing).map((w, i) => ({ wordId: w.id, newOrder: start + i })),
     skipDuplicates: true,
   });
+  return true;
 }
 
 export async function flashLimits(): Promise<Limits> {
@@ -97,13 +98,11 @@ const SCHEDULE_FIELDS = { state: true, step: true, interval: true, ease: true, d
 
 /** Everything the flashcards page shows: today's numbers and the card to study now. */
 export async function deck(now: Date = new Date()): Promise<DeckView> {
-  await ensureCards();
-  const [cards, counts, limits, lastToday] = await Promise.all([
-    db.vocabCard.findMany({ select: { id: true, state: true, due: true, newOrder: true } }),
-    dayCounts(now),
-    flashLimits(),
-    db.vocabReview.findFirst({ where: { reviewedAt: { gte: studyDayStart(studyDay(now)) } }, select: { id: true } }),
-  ]);
+  // Missing cards are looked for beside the rest, not before it: only the rare read that makes
+  // some (after an import) reads the cards a second time.
+  const readCards = () => db.vocabCard.findMany({ select: { id: true, state: true, due: true, newOrder: true } });
+  const [made, read, counts, limits] = await Promise.all([ensureCards(), readCards(), dayCounts(now), flashLimits()]);
+  const cards = made ? await readCards() : read;
 
   const { id, waitUntil } = nextCard(cards, counts, limits, now);
   let card: CardView | null = null;
@@ -128,7 +127,8 @@ export async function deck(now: Date = new Date()): Promise<DeckView> {
     card,
     waitUntil: waitUntil?.toISOString() ?? null,
     answeredToday: counts.answeredToday,
-    canUndo: lastToday !== null,
+    // Undo takes back today's last answer, so there is one to take back if anything was answered.
+    canUndo: counts.answeredToday > 0,
     limits,
   };
 }
