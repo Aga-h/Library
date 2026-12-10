@@ -16,7 +16,12 @@ function total(groups: { status: string; _count: { _all: number } }[]) {
 
 const getDashboardData = unstable_cache(
   async () => {
-    const [books, anime, movies, tvShows, games, manga, articles] = await Promise.all([
+    // One round trip's worth of waiting: every count and every time projection at once.
+    const [
+      books, anime, movies, tvShows, games, manga, articles,
+      comicTitleCount, comicIssueCount, comicReadAgg,
+      booksTime, animeTime, watchedMovies, tvTime, gamesAgg, mangaTime, articlesTime,
+    ] = await Promise.all([
       db.book.groupBy({ by: ["status"], _count: { _all: true } }),
       db.anime.groupBy({ by: ["status"], _count: { _all: true } }),
       db.movie.groupBy({ by: ["status"], _count: { _all: true } }),
@@ -24,10 +29,7 @@ const getDashboardData = unstable_cache(
       db.game.groupBy({ by: ["status"], _count: { _all: true } }),
       db.manga.groupBy({ by: ["status"], _count: { _all: true } }),
       db.article.groupBy({ by: ["status"], _count: { _all: true } }),
-    ]);
-
-    // Comics no longer have a status enum — the hierarchy reports scalar counts instead.
-    const [comicTitleCount, comicIssueCount, comicReadAgg] = await Promise.all([
+      // Comics have no status enum — the hierarchy reports scalar counts instead.
       db.comicTitle.count(),
       db.comicIssue.count(),
       db.comicIssue.aggregate({
@@ -35,12 +37,6 @@ const getDashboardData = unstable_cache(
         _count: { _all: true },
         _sum: { timesReread: true },
       }),
-    ]);
-    const comicReadCount = comicReadAgg._count._all;
-    // One time unit per pass through an issue: the first read plus every reread.
-    const comicReadUnits = comicReadCount + (comicReadAgg._sum.timesReread ?? 0);
-
-    const [booksTime, animeTime, watchedMovies, tvTime, gamesAgg, mangaTime, articlesTime] = await Promise.all([
       db.book.findMany({ where: { status: { in: ["READ", "READING"] } }, select: { pages: true, language: true, timesReread: true } }),
       db.anime.findMany({ select: { episodesWatched: true, episodeDuration: true, timesRewatched: true } }),
       db.movie.findMany({ where: { status: "WATCHED" }, select: { runtime: true, timesRewatched: true } }),
@@ -49,6 +45,10 @@ const getDashboardData = unstable_cache(
       db.manga.findMany({ select: { chaptersRead: true, language: true, timesReread: true } }),
       db.article.findMany({ where: { status: "READ" }, select: { wordCount: true, language: true, timesReread: true } }),
     ]);
+
+    const comicReadCount = comicReadAgg._count._all;
+    // One time unit per pass through an issue: the first read plus every reread.
+    const comicReadUnits = comicReadCount + (comicReadAgg._sum.timesReread ?? 0);
 
     const booksMinutes    = booksTime.reduce((s, b) => s + calculateReadingTime(b.pages, b.language as LanguageKey).minutes * (b.timesReread + 1), 0);
     const animeMinutes    = animeTime.reduce((s, a) => s + a.episodesWatched * a.episodeDuration * (a.timesRewatched + 1), 0);
@@ -103,8 +103,9 @@ const getDashboardData = unstable_cache(
 );
 
 // The dashboard needs a live database, so it cannot be prerendered at build time. The real
-// win here is unstable_cache + revalidateTag("library-stats"), which already avoids re-running
-// these queries between mutations.
+// win here is unstable_cache: every library write expires "library-stats" at once
+// (`{ expire: 0 }`, as finances do — "max" showed the old counts one more time after a change),
+// and between writes these queries don't run again.
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {

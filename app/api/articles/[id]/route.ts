@@ -57,7 +57,7 @@ async function PATCHHandler(request: NextRequest, { params }: RouteContext) {
     data: { ...result.data, ...(result.data.coverImage === "" ? { coverImage: null } : {}) },
   });
 
-  revalidateTag("library-stats", "max");
+  revalidateTag("library-stats", { expire: 0 });
   return NextResponse.json(updated);
 }
 
@@ -70,7 +70,7 @@ async function DELETEHandler(_request: NextRequest, { params }: RouteContext) {
   }
 
   await db.article.delete({ where: { id } });
-  revalidateTag("library-stats", "max");
+  revalidateTag("library-stats", { expire: 0 });
   return new NextResponse(null, { status: 204 });
 }
 

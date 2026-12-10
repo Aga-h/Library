@@ -60,7 +60,7 @@ async function POSTHandler(request: NextRequest) {
         notes: data.notes || null,
       },
     });
-    revalidateTag("library-stats", "max");
+    revalidateTag("library-stats", { expire: 0 });
     return NextResponse.json(issue, { status: 201 });
   } catch (e) {
     if (isUniqueViolation(e)) {

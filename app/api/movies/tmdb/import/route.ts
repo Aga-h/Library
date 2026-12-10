@@ -23,7 +23,7 @@ async function POSTHandler(request: NextRequest) {
   const { universeId, tmdbIds, status } = result.data;
   try {
     const imported = await importFilms(universeId, tmdbIds, status);
-    revalidateTag("library-stats", "max");
+    revalidateTag("library-stats", { expire: 0 });
     const added = imported.report.some((line) => line.outcome === "added");
     return NextResponse.json(imported, { status: added ? 201 : 200 });
   } catch (e) {

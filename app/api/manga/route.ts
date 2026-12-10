@@ -74,7 +74,7 @@ async function POSTHandler(request: NextRequest) {
     },
   });
 
-  revalidateTag("library-stats", "max");
+  revalidateTag("library-stats", { expire: 0 });
   return NextResponse.json(manga, { status: 201 });
 }
 

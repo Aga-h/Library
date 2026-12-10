@@ -32,7 +32,7 @@ async function POSTHandler(request: NextRequest) {
   const { malId, ...options } = result.data;
   try {
     const imported = await importManga(malId, options);
-    if (imported.outcome !== "already") revalidateTag("library-stats", "max");
+    if (imported.outcome !== "already") revalidateTag("library-stats", { expire: 0 });
     return NextResponse.json(imported, { status: imported.outcome === "added" ? 201 : 200 });
   } catch (e) {
     if (e instanceof MalError) return NextResponse.json({ error: e.message }, { status: e.status });

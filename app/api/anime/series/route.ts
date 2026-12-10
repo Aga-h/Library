@@ -39,7 +39,7 @@ async function POSTHandler(request: NextRequest) {
     const series = await db.animeSeries.create({
       data: { name, universeId: universeId || null, notes: notes || null },
     });
-    revalidateTag("library-stats", "max");
+    revalidateTag("library-stats", { expire: 0 });
     return NextResponse.json(series, { status: 201 });
   } catch (e) {
     if (isUniqueViolation(e)) {

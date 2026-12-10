@@ -27,7 +27,7 @@ async function POSTHandler(request: NextRequest) {
   const { universeId, tmdbIds, watched } = result.data;
   try {
     const imported = await importShows(universeId, tmdbIds, watched);
-    revalidateTag("library-stats", "max");
+    revalidateTag("library-stats", { expire: 0 });
     const added = imported.report.some((line) => line.outcome === "added" || line.seasonsAdded.length > 0);
     return NextResponse.json(imported, { status: added ? 201 : 200 });
   } catch (e) {

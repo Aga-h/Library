@@ -277,7 +277,7 @@ async function POSTHandler() {
     );
   }
 
-  revalidateTag("library-stats", "max");
+  revalidateTag("library-stats", { expire: 0 });
 
   return NextResponse.json({
     created,

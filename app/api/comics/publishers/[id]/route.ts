@@ -47,7 +47,7 @@ async function PATCHHandler(request: NextRequest, { params }: RouteContext) {
         ...(data.notes !== undefined ? { notes: data.notes || null } : {}),
       },
     });
-    revalidateTag("library-stats", "max");
+    revalidateTag("library-stats", { expire: 0 });
     return NextResponse.json(updated);
   } catch (e) {
     if (isUniqueViolation(e)) {
@@ -70,7 +70,7 @@ async function DELETEHandler(_request: NextRequest, { params }: RouteContext) {
 
   // Universes, titles and issues below this publisher go with it (onDelete: Cascade).
   await db.comicPublisher.delete({ where: { id } });
-  revalidateTag("library-stats", "max");
+  revalidateTag("library-stats", { expire: 0 });
   return new NextResponse(null, { status: 204 });
 }
 

@@ -15,7 +15,7 @@ async function POSTHandler(request: NextRequest) {
   }
   try {
     const refreshed = await refreshManga(result.data.mangaId);
-    if (refreshed.changed.length > 0) revalidateTag("library-stats", "max");
+    if (refreshed.changed.length > 0) revalidateTag("library-stats", { expire: 0 });
     return NextResponse.json(refreshed);
   } catch (e) {
     if (e instanceof MalError) return NextResponse.json({ error: e.message }, { status: e.status });

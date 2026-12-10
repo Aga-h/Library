@@ -47,7 +47,7 @@ async function PATCHHandler(request: NextRequest, { params }: RouteContext) {
         ...(d.notes !== undefined ? { notes: d.notes || null } : {}),
       },
     });
-    revalidateTag("library-stats", "max");
+    revalidateTag("library-stats", { expire: 0 });
     return NextResponse.json(updated);
   } catch (e) {
     if (isUniqueViolation(e)) {
@@ -69,7 +69,7 @@ async function DELETEHandler(_r: NextRequest, { params }: RouteContext) {
   }
   // The seasons inside survive and become standalone.
   await db.bookSeries.delete({ where: { id } });
-  revalidateTag("library-stats", "max");
+  revalidateTag("library-stats", { expire: 0 });
   return new NextResponse(null, { status: 204 });
 }
 

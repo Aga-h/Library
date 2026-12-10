@@ -17,7 +17,7 @@ async function POSTHandler(request: NextRequest) {
   }
   try {
     const refreshed = await refreshSeries(result.data.seriesId);
-    revalidateTag("library-stats", "max");
+    revalidateTag("library-stats", { expire: 0 });
     return NextResponse.json(refreshed);
   } catch (e) {
     if (e instanceof MalError) return NextResponse.json({ error: e.message }, { status: e.status });

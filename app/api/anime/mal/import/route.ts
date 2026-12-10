@@ -25,7 +25,7 @@ async function POSTHandler(request: NextRequest) {
   const { universeId, malIds, watched, english } = result.data;
   try {
     const imported = await importRun(universeId, malIds, { watched, english });
-    revalidateTag("library-stats", "max");
+    revalidateTag("library-stats", { expire: 0 });
     const added = imported.entries.some((line) => line.outcome === "added");
     return NextResponse.json(imported, { status: added ? 201 : 200 });
   } catch (e) {

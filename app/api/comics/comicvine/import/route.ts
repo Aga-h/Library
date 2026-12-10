@@ -21,7 +21,7 @@ async function POSTHandler(request: NextRequest) {
   }
   try {
     const imported = await importRun(result.data.universeId, result.data.volumeId);
-    revalidateTag("library-stats", "max");
+    revalidateTag("library-stats", { expire: 0 });
     return NextResponse.json(imported, { status: imported.createdTitle ? 201 : 200 });
   } catch (e) {
     if (e instanceof ComicVineError) return NextResponse.json({ error: e.message }, { status: e.status });

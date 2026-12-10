@@ -37,7 +37,7 @@ async function PATCHHandler(request: NextRequest, { params }: RouteContext) {
         ...(d.notes !== undefined ? { notes: d.notes || null } : {}),
       },
     });
-    revalidateTag("library-stats", "max");
+    revalidateTag("library-stats", { expire: 0 });
     return NextResponse.json(updated);
   } catch (e) {
     if (isUniqueViolation(e)) {
@@ -54,7 +54,7 @@ async function DELETEHandler(_r: NextRequest, { params }: RouteContext) {
   }
   // SetNull, not cascade — the films inside survive and return to the main page.
   await db.movieUniverse.delete({ where: { id } });
-  revalidateTag("library-stats", "max");
+  revalidateTag("library-stats", { expire: 0 });
   return new NextResponse(null, { status: 204 });
 }
 
