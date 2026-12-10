@@ -4,6 +4,7 @@ import { Suspense, cache } from "react";
 import Link from "next/link";
 import { Plus, Film, Globe } from "lucide-react";
 import { db } from "@/lib/db";
+import { containsText } from "@/lib/library-search";
 import MovieStats from "@/components/movies/MovieStats";
 import MovieCard from "@/components/movies/MovieCard";
 import MovieFilters from "@/components/movies/MovieFilters";
@@ -101,9 +102,9 @@ async function FilteredGrid({
     where: {
       ...(statusFilter ? { status: statusFilter } : {}),
       ...(q ? { OR: [
-        { title:    { contains: q, mode: "insensitive" as const } },
-        { director: { contains: q, mode: "insensitive" as const } },
-        { studio:   { contains: q, mode: "insensitive" as const } },
+        { title:    containsText(q) },
+        { director: containsText(q) },
+        { studio:   containsText(q) },
       ]} : {}),
     },
     select: CARD_FIELDS,

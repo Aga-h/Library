@@ -4,6 +4,7 @@ import { Suspense, cache } from "react";
 import Link from "next/link";
 import { Plus, BookOpen, Layers, Globe } from "lucide-react";
 import { db } from "@/lib/db";
+import { containsText } from "@/lib/library-search";
 import BooksStats from "@/components/books/BooksStats";
 import BookCard from "@/components/books/BookCard";
 import BookFilters from "@/components/books/BookFilters";
@@ -113,8 +114,8 @@ async function FilteredGrid({
       ...(statusFilter ? { status: statusFilter } : {}),
       ...(languageFilter ? { language: languageFilter } : {}),
       ...(q ? { OR: [
-        { title:  { contains: q, mode: "insensitive" as const } },
-        { author: { contains: q, mode: "insensitive" as const } },
+        { title:  containsText(q) },
+        { author: containsText(q) },
       ]} : {}),
     },
     select: CARD_FIELDS,

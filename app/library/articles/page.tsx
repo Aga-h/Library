@@ -4,6 +4,7 @@ import { Suspense, cache } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { db } from "@/lib/db";
+import { containsText } from "@/lib/library-search";
 import ArticleStats from "@/components/articles/ArticleStats";
 import ArticleCard from "@/components/articles/ArticleCard";
 import ArticleFilters from "@/components/articles/ArticleFilters";
@@ -63,9 +64,9 @@ async function ArticleContent({ status, language, q }: { status?: string; langua
         ...(asEnum(status, ARTICLE_STATUS_VALUES) ? { status: asEnum(status, ARTICLE_STATUS_VALUES) } : {}),
         ...(asEnum(language, LANGUAGE_VALUES) ? { language: asEnum(language, LANGUAGE_VALUES) } : {}),
         ...(q ? { OR: [
-          { title:       { contains: q, mode: "insensitive" } },
-          { author:      { contains: q, mode: "insensitive" } },
-          { publication: { contains: q, mode: "insensitive" } },
+          { title:       containsText(q) },
+          { author:      containsText(q) },
+          { publication: containsText(q) },
         ]} : {}),
       },
       select: {

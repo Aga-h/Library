@@ -4,6 +4,7 @@ import { Suspense, cache } from "react";
 import Link from "next/link";
 import { Plus, Tv2, Layers, Globe } from "lucide-react";
 import { db } from "@/lib/db";
+import { containsText } from "@/lib/library-search";
 import AnimeStats from "@/components/anime/AnimeStats";
 import AnimeCard from "@/components/anime/AnimeCard";
 import AnimeFilters from "@/components/anime/AnimeFilters";
@@ -107,8 +108,8 @@ async function FilteredGrid({
       ...(statusFilter ? { status: statusFilter } : {}),
       ...(languageFilter ? { language: languageFilter } : {}),
       ...(q ? { OR: [
-        { title:  { contains: q, mode: "insensitive" as const } },
-        { studio: { contains: q, mode: "insensitive" as const } },
+        { title:  containsText(q) },
+        { studio: containsText(q) },
       ]} : {}),
     },
     select: CARD_FIELDS,

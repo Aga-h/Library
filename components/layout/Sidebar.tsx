@@ -1,12 +1,13 @@
 "use client";
 
 import {
-  BookOpen, Film, Tv2, Gamepad2, BookMarked, Layers, Newspaper, Library, LayoutDashboard,
+  BookOpen, Film, Tv2, Gamepad2, BookMarked, Layers, Newspaper, Library, LayoutDashboard, Search,
 } from "lucide-react";
 import SectionNav, { type NavItem } from "@/components/layout/SectionNav";
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/library",          label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { href: "/library/search",   label: "Search",    icon: Search      },
   { href: "/library/books",    label: "Books",     icon: BookOpen    },
   { href: "/library/anime",    label: "Anime",     icon: Layers      },
   { href: "/library/movies",   label: "Movies",    icon: Film        },

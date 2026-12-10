@@ -4,6 +4,7 @@ import { Suspense, cache } from "react";
 import Link from "next/link";
 import { Plus, Upload } from "lucide-react";
 import { db } from "@/lib/db";
+import { containsText } from "@/lib/library-search";
 import MangaStats from "@/components/manga/MangaStats";
 import MangaCard from "@/components/manga/MangaCard";
 import MangaFilters from "@/components/manga/MangaFilters";
@@ -65,8 +66,8 @@ async function MangaContent({ status, language, q }: { status?: string; language
         ...(asEnum(status, MANGA_STATUS_VALUES) ? { status: asEnum(status, MANGA_STATUS_VALUES) } : {}),
         ...(asEnum(language, LANGUAGE_VALUES) ? { language: asEnum(language, LANGUAGE_VALUES) } : {}),
         ...(q ? { OR: [
-          { title:  { contains: q, mode: "insensitive" } },
-          { author: { contains: q, mode: "insensitive" } },
+          { title:  containsText(q) },
+          { author: containsText(q) },
         ]} : {}),
       },
       select: {

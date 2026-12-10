@@ -4,6 +4,7 @@ import { Suspense, cache } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { db } from "@/lib/db";
+import { containsText } from "@/lib/library-search";
 import GameStats from "@/components/games/GameStats";
 import GameCard from "@/components/games/GameCard";
 import GameFilters from "@/components/games/GameFilters";
@@ -64,8 +65,8 @@ async function GameContent({ status, platform, q }: { status?: string; platform?
         ...(asEnum(status, GAME_STATUS_VALUES) ? { status: asEnum(status, GAME_STATUS_VALUES) } : {}),
         ...(asEnum(platform, GAME_PLATFORM_VALUES) ? { platform: asEnum(platform, GAME_PLATFORM_VALUES) } : {}),
         ...(q ? { OR: [
-          { title:     { contains: q, mode: "insensitive" } },
-          { developer: { contains: q, mode: "insensitive" } },
+          { title:     containsText(q) },
+          { developer: containsText(q) },
         ]} : {}),
       },
       select: {
