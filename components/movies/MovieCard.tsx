@@ -1,8 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
+import { optimizable } from "@/lib/image-hosts";
 import { Film, Clock } from "lucide-react";
 import WatchedToggle from "@/components/movies/WatchedToggle";
-import { isTmdbImage } from "@/lib/tmdb";
 
 interface Movie {
   id: string;
@@ -45,7 +45,7 @@ export default function MovieCard({ movie }: { movie: Movie }) {
         <div className="relative bg-gray-100 aspect-[2/3] flex items-center justify-center overflow-hidden">
           {movie.coverImage ? (
             <Image fill src={movie.coverImage} alt={movie.title} className="object-cover group-hover:scale-105 transition-transform duration-300" sizes="(max-width:640px) 50vw,(max-width:1024px) 33vw,(max-width:1280px) 25vw,20vw"
-              unoptimized={isTmdbImage(movie.coverImage)} />
+              unoptimized={!optimizable(movie.coverImage)} />
           ) : (
             <Film className="w-12 h-12 text-gray-300" />
           )}

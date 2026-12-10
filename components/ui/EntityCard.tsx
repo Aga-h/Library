@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { optimizable } from "@/lib/image-hosts";
 import { BookOpen, type LucideIcon } from "lucide-react";
 
 interface Props {
@@ -37,7 +38,7 @@ export default function EntityCard({
           {coverImage ? (
             <Image
               fill
-              src={coverImage}
+              src={coverImage} unoptimized={!optimizable(coverImage)}
               alt={name}
               className="object-cover group-hover:scale-105 transition-transform duration-300"
               sizes="(max-width:640px) 50vw,(max-width:1024px) 33vw,(max-width:1280px) 25vw,20vw"

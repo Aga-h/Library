@@ -1,9 +1,11 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { db } from "@/lib/db";
+import { optimizable } from "@/lib/image-hosts";
 import { calculateWash } from "@/lib/wash-calculator";
 import WashRecommendationCard from "@/components/wardrobe/WashRecommendation";
 import DeleteGarmentButton from "@/components/wardrobe/DeleteGarmentButton";
@@ -58,8 +60,10 @@ export default async function GarmentDetailPage({ params }: RouteContext) {
       {/* Header card */}
       <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
         {garment.image && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={garment.image} alt={garment.name} className="w-full h-48 object-cover" />
+          <div className="relative w-full h-48">
+            <Image fill src={garment.image} alt={garment.name} className="object-cover" sizes="(max-width:768px) 100vw, 672px"
+              loading="eager" unoptimized={!optimizable(garment.image)} />
+          </div>
         )}
         <div className="p-4 sm:p-6">
           <div className="flex items-start justify-between gap-4 max-sm:flex-col max-sm:gap-2">

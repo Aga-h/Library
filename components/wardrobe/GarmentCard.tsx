@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { optimizable } from "@/lib/image-hosts";
 import { Shirt, AlertCircle, CheckCircle, Clock } from "lucide-react";
 import { washUrgency } from "@/lib/wash-calculator";
 
@@ -34,7 +35,7 @@ export default function GarmentCard({ garment }: { garment: Garment }) {
       className={`group flex flex-col bg-white border rounded-xl overflow-hidden hover:shadow-md transition-all ${urgency.color}`}>
       <div className="relative bg-gray-100 h-40 flex items-center justify-center overflow-hidden">
         {garment.image ? (
-          <Image fill src={garment.image} alt={garment.name} className="object-cover group-hover:scale-105 transition-transform duration-300" sizes="(max-width:640px) 50vw,(max-width:1024px) 33vw,25vw" />
+          <Image fill src={garment.image} unoptimized={!optimizable(garment.image)} alt={garment.name} className="object-cover group-hover:scale-105 transition-transform duration-300" sizes="(max-width:640px) 50vw,(max-width:1024px) 33vw,25vw" />
         ) : (
           <Shirt className="w-12 h-12 text-gray-300" />
         )}

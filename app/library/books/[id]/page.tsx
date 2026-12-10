@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import {
   BookOpen,
   Clock,
@@ -10,6 +11,7 @@ import {
   Pencil,
   } from "lucide-react";
 import { db } from "@/lib/db";
+import { optimizable } from "@/lib/image-hosts";
 import { calculateReadingTime, formatReadingTime } from "@/lib/reading-time";
 import { LANGUAGE_CONFIG, type LanguageKey } from "@/lib/constants/languages";
 import Breadcrumb from "@/components/ui/Breadcrumb";
@@ -66,14 +68,10 @@ export default async function BookDetailPage({ params }: PageProps) {
             cells of this grid; the last row (1fr) takes up whatever height the cover has left over
             so the rows beside it stay tight. From sm it is the old flex row, cover beside it all. */}
         <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] grid-rows-[repeat(4,auto)_1fr] gap-x-4 p-5 sm:flex sm:gap-6 sm:p-8 sm:pb-6">
-          <div className="row-[2/-1] self-start flex-shrink-0 w-[4.5rem] h-[6.25rem] sm:w-28 sm:h-40 rounded-lg bg-gray-100 overflow-hidden flex items-center justify-center">
+          <div className="row-[2/-1] self-start flex-shrink-0 w-[4.5rem] h-[6.25rem] sm:w-28 sm:h-40 relative rounded-lg bg-gray-100 overflow-hidden flex items-center justify-center">
             {book.coverImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={book.coverImage}
-                alt={book.title}
-                className="w-full h-full object-cover"
-              />
+              <Image fill src={book.coverImage} alt={book.title} className="object-cover" sizes="(max-width:640px) 72px, 112px" loading="eager"
+                unoptimized={!optimizable(book.coverImage)} />
             ) : (
               <BookOpen className="w-10 h-10 text-gray-300" />
             )}

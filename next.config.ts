@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { MIRRORED_PATH, STEAM_IMAGE_HOSTS } from "./lib/image-hosts";
 
 // Covers are served from Supabase Storage; the project host varies per environment, so it is
 // derived from SUPABASE_URL at build time rather than hardcoded.
@@ -10,18 +11,16 @@ const supabaseHost = (() => {
   }
 })();
 
-const remotePatterns: NonNullable<NonNullable<NextConfig["images"]>["remotePatterns"]> = [
-  // Steam cover art, used until steam-sync mirrors it into Supabase.
-  { protocol: "https", hostname: "cdn.cloudflare.steamstatic.com" },
-  { protocol: "https", hostname: "cdn2.steamgriddb.com" },
-  { protocol: "https", hostname: "cdn.steamgriddb.com" },
-];
+// Steam cover art, used until steam-sync mirrors it into Supabase. The components ask
+// `optimizable` (lib/image-hosts.ts) which of their pictures this list covers.
+const remotePatterns: NonNullable<NonNullable<NextConfig["images"]>["remotePatterns"]> =
+  STEAM_IMAGE_HOSTS.map((hostname) => ({ protocol: "https", hostname }));
 
 if (supabaseHost) {
   remotePatterns.unshift({
     protocol: "https",
     hostname: supabaseHost,
-    pathname: "/storage/v1/object/public/**",
+    pathname: `${MIRRORED_PATH}**`,
   });
 }
 

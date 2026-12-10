@@ -3,10 +3,10 @@ export const dynamic = "force-dynamic";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { optimizable } from "@/lib/image-hosts";
 import { BookOpen, Pencil, Check, Package, Repeat } from "lucide-react";
 import { db } from "@/lib/db";
 import { formatIssueNumber } from "@/lib/comics";
-import { isComicVineImage } from "@/lib/comicvine";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import DeleteEntityButton from "@/components/ui/DeleteEntityButton";
 
@@ -54,7 +54,7 @@ export default async function IssueDetailPage({ params }: PageProps) {
           <div className="relative flex-shrink-0 w-28 h-40 max-sm:w-full max-sm:h-36 max-sm:self-start max-sm:row-start-2 max-sm:row-span-3 rounded-lg bg-gray-100 overflow-hidden flex items-center justify-center">
             {issue.coverImage ? (
               <Image fill src={issue.coverImage} alt={label} className="object-cover" sizes="112px"
-                unoptimized={isComicVineImage(issue.coverImage)} />
+                unoptimized={!optimizable(issue.coverImage)} />
             ) : (
               <BookOpen className="w-10 h-10 text-gray-300" />
             )}

@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Film,
   Clock,
@@ -12,6 +13,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { db } from "@/lib/db";
+import { optimizable } from "@/lib/image-hosts";
 import Breadcrumb from "@/components/ui/Breadcrumb";
 import { LANGUAGE_CONFIG, type LanguageKey } from "@/lib/constants/languages";
 import DeleteMovieButton from "@/components/movies/DeleteMovieButton";
@@ -64,14 +66,10 @@ export default async function MovieDetailPage({ params }: PageProps) {
             actions, tags and links beside it (the wrappers below step aside with `contents`). Beside
             the 112px cover the title was a narrow column and Edit/Delete were pushed off the card. */}
         <div className="flex gap-6 p-8 pb-6 max-sm:grid max-sm:grid-cols-[6rem_minmax(0,1fr)] max-sm:grid-rows-[auto_auto_auto_auto_1fr] max-sm:gap-x-4 max-sm:gap-y-3 max-sm:p-4">
-          <div className="flex-shrink-0 w-28 h-40 max-sm:w-full max-sm:h-36 max-sm:self-start max-sm:row-start-2 max-sm:row-span-4 rounded-lg bg-gray-100 overflow-hidden flex items-center justify-center">
+          <div className="flex-shrink-0 w-28 h-40 max-sm:w-full max-sm:h-36 max-sm:self-start max-sm:row-start-2 max-sm:row-span-4 relative rounded-lg bg-gray-100 overflow-hidden flex items-center justify-center">
             {movie.coverImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={movie.coverImage}
-                alt={movie.title}
-                className="w-full h-full object-cover"
-              />
+              <Image fill src={movie.coverImage} alt={movie.title} className="object-cover" sizes="(max-width:640px) 96px, 112px" loading="eager"
+                unoptimized={!optimizable(movie.coverImage)} />
             ) : (
               <Film className="w-10 h-10 text-gray-300" />
             )}

@@ -2,8 +2,10 @@ export const dynamic = "force-dynamic";
 
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { Tv2, Clock, Globe, Calendar, Pencil } from "lucide-react";
 import { db } from "@/lib/db";
+import { optimizable } from "@/lib/image-hosts";
 import { formatReadingTime } from "@/lib/reading-time";
 import { LANGUAGE_CONFIG, type LanguageKey } from "@/lib/constants/languages";
 import Breadcrumb from "@/components/ui/Breadcrumb";
@@ -47,10 +49,10 @@ export default async function TvDetailPage({ params }: PageProps) {
             actions and tags beside it (the wrappers below step aside with `contents`). Beside the
             112px cover the title was a narrow column and Edit/Delete were pushed off the card. */}
         <div className="flex gap-6 p-8 pb-6 max-sm:grid max-sm:grid-cols-[6rem_minmax(0,1fr)] max-sm:grid-rows-[auto_auto_auto_1fr] max-sm:gap-x-4 max-sm:gap-y-3 max-sm:p-4">
-          <div className="flex-shrink-0 w-28 h-40 max-sm:w-full max-sm:h-36 max-sm:self-start max-sm:row-start-2 max-sm:row-span-3 rounded-lg bg-gray-100 overflow-hidden flex items-center justify-center">
+          <div className="flex-shrink-0 w-28 h-40 max-sm:w-full max-sm:h-36 max-sm:self-start max-sm:row-start-2 max-sm:row-span-3 relative rounded-lg bg-gray-100 overflow-hidden flex items-center justify-center">
             {show.coverImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={show.coverImage} alt={show.title} className="w-full h-full object-cover" />
+              <Image fill src={show.coverImage} alt={show.title} className="object-cover" sizes="(max-width:640px) 96px, 112px" loading="eager"
+                unoptimized={!optimizable(show.coverImage)} />
             ) : (
               <Tv2 className="w-10 h-10 text-gray-300" />
             )}

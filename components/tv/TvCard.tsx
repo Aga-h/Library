@@ -1,8 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
+import { optimizable } from "@/lib/image-hosts";
 import { Tv2, Clock } from "lucide-react";
 import { formatReadingTime } from "@/lib/reading-time";
-import { isTmdbImage } from "@/lib/tmdb";
 import EpisodeButtons from "@/components/ui/EpisodeButtons";
 
 interface TvShow {
@@ -43,7 +43,7 @@ export default function TvCard({ show }: { show: TvShow }) {
         <div className="relative bg-gray-100 aspect-[2/3] flex items-center justify-center overflow-hidden">
           {show.coverImage ? (
             <Image fill src={show.coverImage} alt={show.title} className="object-cover group-hover:scale-105 transition-transform duration-300" sizes="(max-width:640px) 50vw,(max-width:1024px) 33vw,(max-width:1280px) 25vw,20vw"
-              unoptimized={isTmdbImage(show.coverImage)} />
+              unoptimized={!optimizable(show.coverImage)} />
           ) : (
             <Tv2 className="w-12 h-12 text-gray-300" />
           )}

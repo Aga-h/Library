@@ -2,8 +2,10 @@ export const dynamic = "force-dynamic";
 
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import { ChevronLeft, FileText, Clock, Globe, ExternalLink, Pencil } from "lucide-react";
 import { db } from "@/lib/db";
+import { optimizable } from "@/lib/image-hosts";
 import { calculateArticleTime, formatReadingTime } from "@/lib/reading-time";
 import { LANGUAGE_CONFIG, type LanguageKey } from "@/lib/constants/languages";
 import DeleteArticleButton from "@/components/articles/DeleteArticleButton";
@@ -36,10 +38,10 @@ export default async function ArticleDetailPage({ params }: PageProps) {
             become cells of this grid; the last row (1fr) takes up whatever height the cover has
             left over so the rows beside it stay tight. From sm it is the old flex row. */}
         <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] grid-rows-[repeat(6,auto)_1fr] gap-x-4 p-5 sm:flex sm:gap-6 sm:p-8 sm:pb-6">
-          <div className="row-[2/-1] self-start flex-shrink-0 w-[4.5rem] h-[6.25rem] sm:w-28 sm:h-40 rounded-lg bg-gray-100 overflow-hidden flex items-center justify-center">
+          <div className="row-[2/-1] self-start flex-shrink-0 w-[4.5rem] h-[6.25rem] sm:w-28 sm:h-40 relative rounded-lg bg-gray-100 overflow-hidden flex items-center justify-center">
             {article.coverImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={article.coverImage} alt={article.title} className="w-full h-full object-cover" />
+              <Image fill src={article.coverImage} alt={article.title} className="object-cover" sizes="(max-width:640px) 72px, 112px" loading="eager"
+                unoptimized={!optimizable(article.coverImage)} />
             ) : (
               <FileText className="w-10 h-10 text-gray-300" />
             )}
