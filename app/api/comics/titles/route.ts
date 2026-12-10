@@ -4,7 +4,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { isUniqueViolation } from "@/lib/prisma-errors";
 import { LANGUAGE_VALUES } from "@/lib/constants/languages";
-import { withErrors } from "@/lib/api-errors";
+import { readJson, withErrors } from "@/lib/api-errors";
 
 const createTitleSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -25,7 +25,7 @@ async function GETHandler(request: NextRequest) {
 }
 
 async function POSTHandler(request: NextRequest) {
-  const body = await request.json();
+  const body = await readJson(request);
   const result = createTitleSchema.safeParse(body);
 
   if (!result.success) {

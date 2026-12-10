@@ -4,7 +4,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { isUniqueViolation } from "@/lib/prisma-errors";
 import { LANGUAGE_VALUES } from "@/lib/constants/languages";
-import { withErrors } from "@/lib/api-errors";
+import { readJson, withErrors } from "@/lib/api-errors";
 
 const updateTitleSchema = z.object({
   name: z.string().min(1).optional(),
@@ -31,7 +31,7 @@ async function PATCHHandler(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: "Comic not found" }, { status: 404 });
   }
 
-  const body = await request.json();
+  const body = await readJson(request);
   const result = updateTitleSchema.safeParse(body);
   if (!result.success) {
     return NextResponse.json(

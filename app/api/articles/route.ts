@@ -2,8 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { badFilter } from "@/lib/enum-params";
+import { ARTICLE_STATUS_VALUES } from "@/lib/constants/enums";
 import { LANGUAGE_VALUES } from "@/lib/constants/languages";
-import { withErrors } from "@/lib/api-errors";
+import { readJson, withErrors } from "@/lib/api-errors";
 
 const createArticleSchema = z.object({
   title: z.string().min(1, "Title is required"),
@@ -24,6 +26,8 @@ const createArticleSchema = z.object({
 
 async function GETHandler(request: NextRequest) {
   const { searchParams } = new URL(request.url);
+  const bad = badFilter(searchParams, { status: ARTICLE_STATUS_VALUES });
+  if (bad) return NextResponse.json({ error: `Unknown ${bad}` }, { status: 400 });
   const status = searchParams.get("status");
 
   const where: Record<string, unknown> = {};
@@ -38,7 +42,7 @@ async function GETHandler(request: NextRequest) {
 }
 
 async function POSTHandler(request: NextRequest) {
-  const body = await request.json();
+  const body = await readJson(request);
   const result = createArticleSchema.safeParse(body);
 
   if (!result.success) {

@@ -3,7 +3,7 @@ import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { isUniqueViolation } from "@/lib/prisma-errors";
-import { withErrors } from "@/lib/api-errors";
+import { readJson, withErrors } from "@/lib/api-errors";
 
 const createSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -15,7 +15,7 @@ async function GETHandler() {
 }
 
 async function POSTHandler(request: NextRequest) {
-  const result = createSchema.safeParse(await request.json());
+  const result = createSchema.safeParse(await readJson(request));
   if (!result.success) {
     return NextResponse.json({ error: "Validation failed", issues: result.error.issues }, { status: 400 });
   }

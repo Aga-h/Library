@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { withErrors } from "@/lib/api-errors";
+import { readJson, withErrors } from "@/lib/api-errors";
 
 async function GETHandler() {
   const subscriptions = await db.subscription.findMany({ orderBy: { createdAt: "asc" } });
@@ -18,7 +18,7 @@ const createSchema = z.object({
 });
 
 async function POSTHandler(request: NextRequest) {
-  const body = await request.json();
+  const body = await readJson(request);
   const result = createSchema.safeParse(body);
   if (!result.success) {
     return NextResponse.json({ error: "Validation failed", issues: result.error.issues }, { status: 400 });

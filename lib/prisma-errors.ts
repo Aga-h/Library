@@ -48,3 +48,10 @@ export function isMissingColumn(e: unknown): boolean {
     (e as { code?: unknown }).code === "P2022"
   );
 }
+
+/** Postgres refused the text itself (22021): a NUL byte, which `%00` in an address or a body sends. */
+export function isInvalidText(e: unknown): boolean {
+  const cause = (e as { meta?: { driverAdapterError?: { cause?: { code?: unknown } } } } | null)?.meta
+    ?.driverAdapterError?.cause;
+  return cause?.code === "22021";
+}

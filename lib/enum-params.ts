@@ -13,3 +13,18 @@ export function asEnum<const T extends readonly string[]>(
     ? (value as T[number])
     : undefined;
 }
+
+/**
+ * For an API route: the first query-string filter whose value isn't one of its allowed members, or
+ * null when all are fine (or absent). The caller answers 400 naming it.
+ */
+export function badFilter(
+  params: URLSearchParams,
+  filters: Record<string, readonly string[]>
+): string | null {
+  for (const [name, allowed] of Object.entries(filters)) {
+    const value = params.get(name);
+    if (value && !allowed.includes(value)) return name;
+  }
+  return null;
+}

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { isUniqueViolation } from "@/lib/prisma-errors";
-import { withErrors } from "@/lib/api-errors";
+import { readJson, withErrors } from "@/lib/api-errors";
 import { MAX_STATS_PER_MODULE, MIN_STATS_PER_MODULE, STATS } from "@/lib/stats";
 import { hoursToMinutes } from "@/lib/goals";
 import { weeklyGoalHours } from "@/lib/goal-schema";
@@ -28,7 +28,7 @@ async function GETHandler() {
 }
 
 async function POSTHandler(request: NextRequest) {
-  const result = createSchema.safeParse(await request.json());
+  const result = createSchema.safeParse(await readJson(request));
   if (!result.success) {
     return NextResponse.json({ error: "Validation failed", issues: result.error.issues }, { status: 400 });
   }

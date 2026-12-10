@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isInvalidText, isNotFound } from "@/lib/prisma-errors";
 
 /**
  * Guarantees a JSON body on every response path.
@@ -14,6 +15,10 @@ export function withErrors<Args extends unknown[]>(
     try {
       return await handler(...args);
     } catch (e) {
+      // Not faults of the site, so not 500s: the row to change was deleted a moment earlier (or
+      // never existed), or the input held text Postgres refuses (a NUL byte).
+      if (isNotFound(e)) return NextResponse.json({ error: "Not found" }, { status: 404 });
+      if (isInvalidText(e)) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
       // Detail stays server-side; the client gets a stable, non-leaking message.
       console.error("[api]", e);
       return NextResponse.json({ error: "Something went wrong" }, { status: 500 });

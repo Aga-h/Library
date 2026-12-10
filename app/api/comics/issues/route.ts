@@ -3,7 +3,7 @@ import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { isUniqueViolation } from "@/lib/prisma-errors";
-import { withErrors } from "@/lib/api-errors";
+import { readJson, withErrors } from "@/lib/api-errors";
 
 const createIssueSchema = z.object({
   titleId: z.string().min(1, "Comic is required"),
@@ -29,7 +29,7 @@ async function GETHandler(request: NextRequest) {
 }
 
 async function POSTHandler(request: NextRequest) {
-  const body = await request.json();
+  const body = await readJson(request);
   const result = createIssueSchema.safeParse(body);
 
   if (!result.success) {

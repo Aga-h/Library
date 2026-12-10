@@ -3,7 +3,7 @@ import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { isUniqueViolation } from "@/lib/prisma-errors";
-import { withErrors } from "@/lib/api-errors";
+import { readJson, withErrors } from "@/lib/api-errors";
 
 const createUniverseSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -23,7 +23,7 @@ async function GETHandler(request: NextRequest) {
 }
 
 async function POSTHandler(request: NextRequest) {
-  const body = await request.json();
+  const body = await readJson(request);
   const result = createUniverseSchema.safeParse(body);
 
   if (!result.success) {

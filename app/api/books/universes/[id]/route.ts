@@ -3,7 +3,7 @@ import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { isUniqueViolation } from "@/lib/prisma-errors";
-import { withErrors } from "@/lib/api-errors";
+import { readJson, withErrors } from "@/lib/api-errors";
 
 const updateSchema = z.object({
   name: z.string().min(1).optional(),
@@ -24,7 +24,7 @@ async function PATCHHandler(request: NextRequest, { params }: RouteContext) {
   if (!(await db.bookUniverse.findUnique({ where: { id } }))) {
     return NextResponse.json({ error: "Universe not found" }, { status: 404 });
   }
-  const result = updateSchema.safeParse(await request.json());
+  const result = updateSchema.safeParse(await readJson(request));
   if (!result.success) {
     return NextResponse.json({ error: "Validation failed", issues: result.error.issues }, { status: 400 });
   }

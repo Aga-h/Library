@@ -3,7 +3,7 @@ import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { LANGUAGE_VALUES } from "@/lib/constants/languages";
-import { withErrors } from "@/lib/api-errors";
+import { readJson, withErrors } from "@/lib/api-errors";
 import { deriveStatus, tvProgress, WATCH_STATUS } from "@/lib/derive-status";
 
 const updateTvShowSchema = z.object({
@@ -44,7 +44,7 @@ async function PATCHHandler(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: "TV show not found" }, { status: 404 });
   }
 
-  const body = await request.json();
+  const body = await readJson(request);
   const result = updateTvShowSchema.safeParse(body);
 
   if (!result.success) {

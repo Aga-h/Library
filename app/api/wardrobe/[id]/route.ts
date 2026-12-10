@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { withErrors } from "@/lib/api-errors";
+import { readJson, withErrors } from "@/lib/api-errors";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -30,7 +30,7 @@ async function GETHandler(_: NextRequest, { params }: RouteContext) {
 
 async function PATCHHandler(request: NextRequest, { params }: RouteContext) {
   const { id } = await params;
-  const body = await request.json();
+  const body = await readJson(request);
   const result = patchSchema.safeParse(body);
   if (!result.success) return NextResponse.json({ error: "Validation failed" }, { status: 400 });
   const garment = await db.garment.update({ where: { id }, data: result.data as never });

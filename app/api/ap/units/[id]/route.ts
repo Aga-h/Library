@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { withErrors } from "@/lib/api-errors";
+import { readJson, withErrors } from "@/lib/api-errors";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -10,7 +10,7 @@ const schema = z.object({ completed: z.boolean() });
 /** Tick a unit off, or un-tick it. The tick is a timestamp, so it doubles as "finished on". */
 async function PATCHHandler(request: NextRequest, { params }: RouteContext) {
   const { id } = await params;
-  const result = schema.safeParse(await request.json());
+  const result = schema.safeParse(await readJson(request));
   if (!result.success) {
     return NextResponse.json({ error: "Validation failed", issues: result.error.issues }, { status: 400 });
   }

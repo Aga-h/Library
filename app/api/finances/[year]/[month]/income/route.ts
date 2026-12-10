@@ -3,7 +3,7 @@ import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { parseMonthParams } from "@/lib/month-params";
-import { withErrors } from "@/lib/api-errors";
+import { readJson, withErrors } from "@/lib/api-errors";
 
 const incomeSchema = z.object({
   amount: z.number().positive(),
@@ -20,7 +20,7 @@ async function POSTHandler(
   }
   const { year, month } = parsed;
 
-  const body = await request.json();
+  const body = await readJson(request);
   const result = incomeSchema.safeParse(body);
   if (!result.success) {
     return NextResponse.json({ error: "Validation failed", issues: result.error.issues }, { status: 400 });

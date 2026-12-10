@@ -3,7 +3,7 @@ import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { isUniqueViolation } from "@/lib/prisma-errors";
-import { withErrors } from "@/lib/api-errors";
+import { readJson, withErrors } from "@/lib/api-errors";
 
 const updatePublisherSchema = z.object({
   name: z.string().min(1).optional(),
@@ -29,7 +29,7 @@ async function PATCHHandler(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: "Publisher not found" }, { status: 404 });
   }
 
-  const body = await request.json();
+  const body = await readJson(request);
   const result = updatePublisherSchema.safeParse(body);
   if (!result.success) {
     return NextResponse.json(

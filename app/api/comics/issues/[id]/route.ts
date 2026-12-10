@@ -3,7 +3,7 @@ import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { isUniqueViolation } from "@/lib/prisma-errors";
-import { withErrors } from "@/lib/api-errors";
+import { readJson, withErrors } from "@/lib/api-errors";
 
 const updateIssueSchema = z.object({
   issueNumber: z.number().optional(),
@@ -35,7 +35,7 @@ async function PATCHHandler(request: NextRequest, { params }: RouteContext) {
     return NextResponse.json({ error: "Issue not found" }, { status: 404 });
   }
 
-  const body = await request.json();
+  const body = await readJson(request);
   const result = updateIssueSchema.safeParse(body);
   if (!result.success) {
     return NextResponse.json(

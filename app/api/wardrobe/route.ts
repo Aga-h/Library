@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { withErrors } from "@/lib/api-errors";
+import { readJson, withErrors } from "@/lib/api-errors";
 
 const schema = z.object({
   name: z.string().min(1),
@@ -29,7 +29,7 @@ async function GETHandler(request: NextRequest) {
 }
 
 async function POSTHandler(request: NextRequest) {
-  const body = await request.json();
+  const body = await readJson(request);
   const result = schema.safeParse(body);
   if (!result.success) return NextResponse.json({ error: "Validation failed", issues: result.error.issues }, { status: 400 });
   const d = result.data;

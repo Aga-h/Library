@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { withErrors } from "@/lib/api-errors";
+import { readJson, withErrors } from "@/lib/api-errors";
 import { importBuiltinList, importWordList } from "@/lib/vocab-service";
 
 const schema = z.union([
@@ -14,7 +14,7 @@ const schema = z.union([
  * Re-importing is a no-op rather than a duplicate, so corrections can just be re-imported.
  */
 async function POSTHandler(request: NextRequest) {
-  const result = schema.safeParse(await request.json());
+  const result = schema.safeParse(await readJson(request));
   if (!result.success) {
     return NextResponse.json({ error: "Validation failed", issues: result.error.issues }, { status: 400 });
   }

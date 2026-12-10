@@ -2,8 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { badFilter } from "@/lib/enum-params";
+import { MANGA_STATUS_VALUES } from "@/lib/constants/enums";
 import { LANGUAGE_VALUES } from "@/lib/constants/languages";
-import { withErrors } from "@/lib/api-errors";
+import { readJson, withErrors } from "@/lib/api-errors";
 import { deriveStatus, mangaProgress, READ_STATUS } from "@/lib/derive-status";
 
 const createMangaSchema = z.object({
@@ -27,6 +29,8 @@ const createMangaSchema = z.object({
 
 async function GETHandler(request: NextRequest) {
   const { searchParams } = new URL(request.url);
+  const bad = badFilter(searchParams, { status: MANGA_STATUS_VALUES });
+  if (bad) return NextResponse.json({ error: `Unknown ${bad}` }, { status: 400 });
   const status = searchParams.get("status");
 
   const where: Record<string, unknown> = {};
@@ -41,7 +45,7 @@ async function GETHandler(request: NextRequest) {
 }
 
 async function POSTHandler(request: NextRequest) {
-  const body = await request.json();
+  const body = await readJson(request);
   const result = createMangaSchema.safeParse(body);
 
   if (!result.success) {
