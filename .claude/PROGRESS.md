@@ -62,6 +62,16 @@ Optimisation pass, 2026-12-10 (on `claude/cool-dirac-nt2iix`):
       `LoginAttempt` left out). Checked: 47 tables / 29,889 rows equal to the DB, missing table
       and column, a failing table cuts the file off, 401 signed out. No restore yet — ask if wanted.
 - Noticed, not changed: a NUL byte in a list page's `?q=` errors its grid (owner-only pages).
+- [x] **Last multi-trip pages** (2026-12-10, owner: "anything else that can be done"): finance month
+      526 → 113 ms (its budget `upsert` was a 5-statement transaction; 173e70a), flashcards and quick
+      test ~357 → ~216, shop edit 211 → 111, a flashcard answer 0.85 → 0.73 s (9c27278). Output
+      byte-identical before/after. Every other page is one round trip (+ pool waves on the portal).
+- **Found, for the region talk:** `lib/db.ts` closes idle connections after 5 s, so a page opened
+  after reading the last one for 5 s+ reconnects first: at 100 ms a trip, Books 111 → 427 ms, portal
+  320 → 633. Cheap if Supabase is in Tokyo (hnd1), costly if not. A longer `idleTimeoutMillis`
+  would keep them, but `attachDatabasePool` keeps the function alive that long (Vercel bills it):
+  the owner's call. A flashcard answer is 7 trips (5 are its transaction); one SQL statement could
+  make it 4 — only worth it if the database stays far away.
 - [ ] Later, with the owner: the Supabase project's region (`vercel.json` pins functions to Tokyo
       `hnd1`) and DATABASE_URL's port (6543 or the session pooler's 5432).
 

@@ -24,7 +24,9 @@ stats once through React `cache()` for both. `include`s load in the same query a
 (Prisma's `relationJoins`, on in `schema.prisma`); without it every level of nesting was one more
 trip. A value read by several parts of one render (`openSession`) is wrapped in `cache()`. The pool
 holds 10 connections, since a page beyond its size waits a trip for a free one (5 behind
-Supabase's session pooler, which turns clients away past its own small pool).
+Supabase's session pooler, which turns clients away past its own small pool). An `upsert` that
+only makes sure a row exists is a five-statement transaction: read the row, and upsert only when it
+is missing (`loadMonth`).
 
 **Mutations go through route handlers,** not server actions. The client `fetch`es, then calls
 `router.refresh()`. Handlers are wrapped in `withErrors` (`lib/api-errors.ts`) so every failure
