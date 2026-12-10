@@ -91,17 +91,20 @@ export function getCarryover(year: number, month: number, budget: number): Promi
 
 /** The month's records and money per pot — shared by the month page and its API. */
 export async function loadMonth(year: number, month: number) {
-  const [config, expenses, income, subscriptions, installments] = await Promise.all([
-    db.financeConfig.upsert({
-      where: { id: "global" },
-      create: { id: "global", monthlyBudget: 0 },
-      update: {},
-    }),
+  const [stored, expenses, income, subscriptions, installments] = await Promise.all([
+    // Read rather than upsert: Prisma runs an upsert that changes nothing as a five-statement
+    // transaction, four round trips behind the rest of the month. The row is made on the first visit.
+    db.financeConfig.findUnique({ where: { id: "global" } }),
     db.expense.findMany({ where: { year, month }, orderBy: { createdAt: "desc" } }),
     db.additionalIncome.findMany({ where: { year, month }, orderBy: { createdAt: "desc" } }),
     db.subscription.findMany({ orderBy: { createdAt: "asc" } }),
     db.installment.findMany({ orderBy: [{ startYear: "asc" }, { startMonth: "asc" }, { createdAt: "asc" }] }),
   ]);
+  const config = stored ?? await db.financeConfig.upsert({
+    where: { id: "global" },
+    create: { id: "global", monthlyBudget: 0 },
+    update: {},
+  });
   const carryover = await getCarryover(year, month, config.monthlyBudget);
   return { config, expenses, income, subscriptions, installments, carryover };
 }
