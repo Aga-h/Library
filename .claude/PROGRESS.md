@@ -2,9 +2,10 @@
 
 **Goal:** Media library app (MyPortal) — feature work plus repo-wide audit fixes.
 **Branch:** work on `claude/cool-dirac-nt2iix`; `main` is the GitHub default and what Vercel deploys.
-**Updated:** 2026-12-10 — Optimisation pass (owner, 2026-12-10: "analyze the site's code and its
-function thoroughly and optimize them … total freedom in code but ask me for the functions"). Code
-changes go ahead; anything that changes what a feature does is asked first. Not on `main` yet.
+**Updated:** 2026-12-10 — Optimisation pass merged to `main` (8c83508, owner: "merge"). Now
+building the two features the owner said yes to ("i like three"): one search across the whole
+library, and a "download my data" backup. Region / pooler questions are for later (owner: "not
+available for 1 or 2 rn lets discuss later").
 **History:** this file was compacted on 2026-12-10. Every finished item's full write-up (what the
 owner asked, what was built, how it was checked) is in commit `275f034`'s copy:
 `git show 275f034:.claude/PROGRESS.md`.
@@ -52,10 +53,13 @@ Optimisation pass, 2026-12-10 (on `claude/cool-dirac-nt2iix`):
       them side by side, one line per pass, whole output on a failure; `npm test -- wash gpa`.
 - Looked at and left: trigram indexes (search is `ILIKE` on small tables, 0.4 ms), client bundles
   (largest page chunk 17 KB gzipped), `loadMonth`'s upsert (no write when the row exists).
-- [ ] Asked the owner (2026-12-10), waiting: the Supabase project's region (`vercel.json` pins
-      functions to Tokyo `hnd1`), DATABASE_URL's port (6543 transaction pooler is fine with pool 10;
-      the session pooler caps clients low), merging this branch to `main`, and two feature ideas —
-      one search box across the whole library, and a "download my data" backup.
+- [x] **Merged to `main`** (8c83508), after merging in `main`'s SAT word list search. The pool is
+      10 except behind Supabase's session pooler, where it stays 5 (read from DATABASE_URL, f7dfd6d).
+- [ ] **Library-wide search** (owner said yes, 2026-12-10): one box for books, anime, movies, TV,
+      manga, games, comics and articles.
+- [ ] **Download my data** (owner said yes, 2026-12-10): a button that saves every table as JSON.
+- [ ] Later, with the owner: the Supabase project's region (`vercel.json` pins functions to Tokyo
+      `hnd1`) and DATABASE_URL's port (6543 or the session pooler's 5432).
 
 ## Blocked / needs the user
 
