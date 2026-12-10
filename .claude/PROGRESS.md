@@ -352,7 +352,8 @@
       it, then words found only by a meaning; "n of N words" while searching, a note when nothing
       matches. 18 new assertions in test-vocab (590). Checked in Chromium 1194×834 and 390 on
       Soft Club against the built-in list (991 words locally): aba / facade / lessen / CLICHE /
-      no match / cleared, no sideways scroll, no console errors. No migration.
+      no match / cleared, no sideways scroll, no console errors. No migration. On `main`
+      (658d330), deployed.
 
 - [x] **Security hardening** (user, 2026-12-09: "what can we do to increase the security of the
       site" → "do the things you can do"). (1) Next 16.3.1 → 16.4.6 (19 advisories, 6 critical,
