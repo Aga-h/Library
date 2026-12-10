@@ -42,7 +42,7 @@ export default function GameFilters() {
           </button>
         ))}
       </div>
-      <select value={currentPlatform} onChange={(e) => setFilter("platform", e.target.value)}
+      <select value={currentPlatform} onChange={(e) => setFilter("platform", e.target.value)} aria-label="Platform"
         className="text-sm border border-gray-200 rounded-lg px-3 py-2 sm:py-1.5 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-300">
         <option value="">All Platforms</option>
         {PLATFORM_GROUPS.map((group) => (

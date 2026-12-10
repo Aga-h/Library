@@ -55,6 +55,7 @@ export default function BookFilters() {
 
       {/* Language filter */}
       <select
+        aria-label="Language"
         value={currentLang}
         onChange={(e) => setFilter("language", e.target.value)}
         className="text-sm border border-gray-200 rounded-lg px-3 py-2 sm:py-1.5 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-300"

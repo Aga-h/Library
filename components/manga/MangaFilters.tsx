@@ -40,7 +40,7 @@ export default function MangaFilters() {
           </button>
         ))}
       </div>
-      <select value={currentLang} onChange={(e) => setFilter("language", e.target.value)}
+      <select value={currentLang} onChange={(e) => setFilter("language", e.target.value)} aria-label="Language"
         className="text-sm border border-gray-200 rounded-lg px-3 py-2 sm:py-1.5 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-gray-300">
         <option value="">All Languages</option>
         {LANGUAGE_OPTIONS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
