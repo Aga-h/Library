@@ -545,7 +545,7 @@ selectable, but no longer updated or checked. New work is built and checked in S
 
 ```
 app/
-  (portal)          app/page.tsx — Exchange, the day's to-dos from every section (`/?day=`), the section cards, Look, Backup
+  (portal)          app/page.tsx — Exchange, the day's to-dos from every section (`/?day=`), the section cards, Look, Backup, Database
   library/…         eight media types, each list / detail / edit / new; search/ all eight at once
   self-care/…       the day's meals from the diet plan (/self-care, installable as "Diet", works offline); skin-care/ the day's routine, ticked off; wardrobe/… garments and wash loads
   finances/…        month view, plus /log (installable PWA)
@@ -589,6 +589,7 @@ scriptable/             the phone widgets (Diet, Water) for the Scriptable app, 
 | `shopping.ts` / `shopping-service.ts` | Shop addresses, names from domains, categories, line codes and colours / categories in use |
 | `wash-calculator.ts` | Care labels → machine settings |
 | `data-export.ts` | "Download my data" (the portal's Backup, `GET /api/export`): the backup file's shape, a table at a time. The route reads every table the schema knows with `SELECT *` (so a column or table a migration has not added yet does not stop it — the missing tables are listed in the file), three tables ahead, and streams the file: Vercel caps an answer that is not streamed at 4.5 MB. `LoginAttempt` (IP addresses) is left out |
+| `db-status.ts` / `db-status-service.ts` | The portal's Database section: what the code expects (the Prisma client's models and enums) against the database's catalog (one query) — missing tables, columns, enum types and values, and row level security off — each matched to the first file in `prisma/manual-migrations/` that adds it, to copy and paste in order. It reads the files' own statements, so a new migration must add things with `CREATE TABLE`, `ALTER TABLE … ADD COLUMN`, `CREATE TYPE … AS ENUM` or `ALTER TYPE … ADD VALUE` on quoted names. The files ship with the portal through `outputFileTracingIncludes` in `next.config.ts` / reading the catalog and the files |
 | `library-search.ts` | The library search: the query as searched (`cleanQuery`), `containsText` (a literal case-insensitive match — Prisma's `contains` read `%` and `_` as wildcards; the list pages use it too), and `rankByTitle` (title starts with it, then contains it, then the rest) |
 | `agenda-service.ts` | The portal's day: study tasks due (+ overdue on today), the diet day's marks, skin care ticks, the week's study goals as of that day, and on today the flashcards due and the first wash loads with something due (`planWashLoads` order). Each part reads alone; a missing table hides or freezes only that part. Ticking in `components/agenda/DayAgenda.tsx` goes through each section's own API |
 | `skin-care.ts` / `skin-care-service.ts` | The skin care routine, transcribed from the user's document: its steps (each joins the week its product is bought: `STEP_FROM`, the face moisturiser by `PM_DECISION_WEEK`), the weekly evening plan (SA / retinoid / empty) counted in weeks from `ROUTINE_START`, the products, prices and sellers (`PRICES`) and the rest of its reference; `npm test` holds it to the routine's rules / a day's ticked steps, null until migration 044 has run |

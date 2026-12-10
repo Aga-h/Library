@@ -28,6 +28,11 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["lucide-react"],
   },
+  // The portal's Database section reads the hand-run SQL files to offer the ones still to run
+  // (lib/db-status-service.ts). Read at run time, so the build's tracing wouldn't otherwise ship them.
+  outputFileTracingIncludes: {
+    "/": ["./prisma/manual-migrations/*.sql"],
+  },
   images: {
     // Explicit allowlist. A wildcard host turns /_next/image into an open image proxy that
     // anyone can point at any URL — and that route is not behind the auth proxy.

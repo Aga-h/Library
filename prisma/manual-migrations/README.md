@@ -11,6 +11,12 @@ already went through.
 Apply them in filename order, then run `npx prisma generate` locally so the client
 types match.
 
+**The portal says which are still to run.** Its Database section compares what the code
+expects with the database and lists the files that add what is missing, in order, with their SQL
+to copy (`lib/db-status.ts`). It finds them by their statements, so a file adds things with
+`CREATE TABLE`, `ALTER TABLE "X" ADD COLUMN`, `CREATE TYPE … AS ENUM` or `ALTER TYPE … ADD VALUE`,
+on quoted names, as every file here does.
+
 **Which side goes first depends on the direction of the change.** A migration that *adds*
 something must run **before** the code that uses it. A migration that *removes* something —
 `008` is the first — must run **after** the code that stopped referencing it, because Prisma

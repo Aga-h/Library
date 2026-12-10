@@ -1,11 +1,13 @@
 export const dynamic = "force-dynamic";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { BookMarked, HeartPulse, Wallet, GraduationCap, ShoppingBag, ArrowRight, Download } from "lucide-react";
 import ThemePicker from "@/components/ui/ThemePicker";
 import MediaExchange from "@/components/exchange/MediaExchange";
 import { exchangeState } from "@/lib/media-share-service";
 import DayAgenda from "@/components/agenda/DayAgenda";
+import DatabaseStatus from "@/components/database/DatabaseStatus";
 import { agenda } from "@/lib/agenda-service";
 import { clockKey, isDateKey, todayKey, type DateKey } from "@/lib/dates";
 
@@ -81,14 +83,14 @@ export default async function PortalPage({ searchParams }: { searchParams: Promi
 
       {/* One column, the day's to-dos after Exchange; from xl the day stands in the right-hand column.
           The last row is flexible so a long day there never pushes the left-hand rows apart. */}
-      <main className="flex-1 p-4 sm:p-8 grid grid-cols-1 content-start gap-8 xl:grid-cols-[minmax(0,56rem)_minmax(18rem,26rem)] xl:grid-rows-[auto_auto_auto_1fr]">
+      <main className="flex-1 p-4 sm:p-8 grid grid-cols-1 content-start gap-8 xl:grid-cols-[minmax(0,56rem)_minmax(18rem,26rem)] xl:grid-rows-[auto_auto_auto_auto_1fr]">
         {/* First, so what a friend sent and its timer are the reminder every visit opens on. */}
         <section className="max-w-4xl min-w-0">
           <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-2">Exchange</h2>
           <MediaExchange state={exchange} now={new Date().toISOString()} />
         </section>
 
-        <div className="max-w-4xl min-w-0 xl:col-start-2 xl:row-start-1 xl:row-span-4">
+        <div className="max-w-4xl min-w-0 xl:col-start-2 xl:row-start-1 xl:row-span-5">
           <DayAgenda key={day} agenda={dayAgenda} clock={clockKey()} />
         </div>
 
@@ -132,6 +134,11 @@ export default async function PortalPage({ searchParams }: { searchParams: Promi
           </a>
           <p className="text-sm text-gray-500 mt-2">Everything on the site as one file, to keep somewhere safe.</p>
         </section>
+
+        {/* Streamed in after the rest: it reads the database's catalog, and the page needn't wait. */}
+        <Suspense>
+          <DatabaseStatus />
+        </Suspense>
       </main>
     </div>
   );

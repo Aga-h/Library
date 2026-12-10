@@ -75,8 +75,11 @@ Optimisation pass, 2026-12-10 (on `claude/cool-dirac-nt2iix`):
       glows stay cyan; navy signs and shop notes keep their own colour), title readout gray-500 →
       gray-600. Measured on every page at 1180/390 against the real sky behind each one: labels
       pass AA in 418/441 places (was 0), readouts 137/168 (was 0). soft-club.md §3 and §12 updated.
-- [ ] **Database status** (owner: "2"): the site lists the hand-run SQL updates its database is
-      still missing (tables, columns, enum values the code expects), with the SQL to paste.
+- [x] **Database status** (owner: "2"): the portal's Database section compares what the code
+      expects (Prisma client) with the database's catalog (one 1 ms query, streamed in) and lists
+      the files in `prisma/manual-migrations/` that add what is missing, in order, each with Copy
+      SQL and the SQL shown; row level security off is one generated line a table. Checked: up to
+      date, and a database behind on 034/037/045 + RLS (order, clipboard = file, 1180/390).
 - [ ] **Restore from a backup** (owner: "1"): the Backup section takes a backup file back. Default
       chosen: adds back every row the site doesn't have, changes and deletes nothing; a dry run
       shows what it would add first.
@@ -85,6 +88,9 @@ Optimisation pass, 2026-12-10 (on `claude/cool-dirac-nt2iix`):
       darker for the last contrast misses, and the light secondary greys (soft-club.md §12).
 
 ## Blocked / needs the user
+
+- **Which SQL is still to run: see the portal's Database section** (from 2026-12-10). It checks the
+  live database, so the "run …sql" items below may already be done; it lists only what is missing.
 
 - **Login throttle: run `prisma/manual-migrations/045-login-attempts.sql`** in the Supabase SQL
   Editor. Additive (one table), safe to re-run. Until then logging in works and the limit is counted
