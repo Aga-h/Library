@@ -12,7 +12,7 @@ owner asked, what was built, how it was checked) is in commit `275f034`'s copy:
 ## Done
 
 Features on `main`, newest first (details in `275f034`'s copy and `git log`):
-security hardening (Next 16.4.6, login redirect, DB login throttle, cross-site writes, CSP) ·
+SAT word list search (word or meaning, accents ignored; 658d330, another session) · security hardening (Next 16.4.6, login redirect, DB login throttle, cross-site writes, CSP) ·
 flashcards on Soft Club · skin care routine + its 8 Dec revision · portal day agenda (every section's
 to-dos, wash loads, weekly study goals) · December / November diet plans · wardrobe wash advice
 aligned to the laundry guide · GPA calculator + announced marks · media exchange with a friend's site
