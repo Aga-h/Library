@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { Suspense } from "react";
+import { Suspense, cache } from "react";
 import Link from "next/link";
 import { Plus, BookOpen, Layers, Globe } from "lucide-react";
 import { db } from "@/lib/db";
@@ -26,13 +26,27 @@ function count(n: number, one: string, many = `${one}s`) {
   return `${n} ${n === 1 ? one : many}`;
 }
 
+// Every book, stats columns only (all columns pulled unbounded `notes` just for a few counters).
+// One query, once per request (`cache`), feeds both the header's count and the stats, so the shell
+// streams at once and the grid's query runs beside this one rather than after it.
+const statsRows = cache(() =>
+  db.book.findMany({ select: { status: true, pages: true, language: true, timesReread: true } }),
+);
+
+async function Total() {
+  return count((await statsRows()).length, "book");
+}
+
+async function Stats() {
+  return <BooksStats books={await statsRows()} />;
+}
+
 interface PageProps {
   searchParams: Promise<{ status?: string; language?: string; q?: string }>;
 }
 
 export default async function BooksPage({ searchParams }: PageProps) {
   const { status, language, q } = await searchParams;
-  const total = await db.book.count();
 
   return (
     // Phones: a column, so the stats can go after the results (see the stats component).
@@ -43,7 +57,7 @@ export default async function BooksPage({ searchParams }: PageProps) {
       <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-4 mb-8">
         <div className="min-w-0">
           <h1 className="text-2xl font-bold text-gray-900 break-words">Books</h1>
-          <p className="text-sm text-gray-500 mt-1">{count(total, "book")} in your library</p>
+          <p className="text-sm text-gray-500 mt-1"><Suspense fallback="…"><Total /></Suspense> in your library</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <MirrorCoversButton apiPath="/api/books/mirror-covers" />
@@ -70,22 +84,16 @@ export default async function BooksPage({ searchParams }: PageProps) {
   );
 }
 
-async function BookContent({ status, language, q }: { status?: string; language?: string; q?: string }) {
+function BookContent({ status, language, q }: { status?: string; language?: string; q?: string }) {
   const statusFilter = asEnum(status, BOOK_STATUS_VALUES);
   const languageFilter = asEnum(language, LANGUAGE_VALUES);
   // A filter searches the whole library, hierarchy included — otherwise a book inside a
   // series would be unfindable from here. Unfiltered, the page is the three buckets.
   const filtering = Boolean(statusFilter || languageFilter || q);
 
-  // Stats-only projection: fetching every column pulled unbounded `notes` for every
-  // row just to compute a handful of counters.
-  const statsRows = await db.book.findMany({
-    select: { status: true, pages: true, language: true, timesReread: true },
-  });
-
   return (
     <>
-      <BooksStats books={statsRows} />
+      <Stats />
       {filtering
         ? <FilteredGrid statusFilter={statusFilter} languageFilter={languageFilter} q={q} />
         : <Buckets />}

@@ -13,6 +13,7 @@ import {
   weekSecondsByModule,
   weeklyGoalMinutes,
 } from "@/lib/study-service";
+import { loadPlanner } from "@/lib/study-task-service";
 import PlannerGlance from "@/components/study/PlannerGlance";
 import SessionBoard from "@/components/study/SessionBoard";
 import WeeklyGoals from "@/components/study/WeeklyGoals";
@@ -34,7 +35,7 @@ export default async function StudyPage() {
   const now = new Date();
   const today = todayKey(now);
 
-  const [running, modules, sessions, totals, week, byModule, goalMinutes] = await Promise.all([
+  const [running, modules, sessions, totals, week, byModule, goalMinutes, planner] = await Promise.all([
     openSession(),
     listModules(),
     sessionsForDate(today),
@@ -42,6 +43,7 @@ export default async function StudyPage() {
     studyTotals(today, now),
     weekSecondsByModule(today, now),
     weeklyGoalMinutes(),
+    loadPlanner(),
   ]);
 
   const totalLevel = STATS.reduce((sum, stat) => sum + levelFromXp(totals[stat] ?? 0), 0);
@@ -62,7 +64,7 @@ export default async function StudyPage() {
         </div>
       </div>
 
-      <PlannerGlance />
+      <PlannerGlance snapshot={planner} />
 
       <WeeklyGoals
         today={today}

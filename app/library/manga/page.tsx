@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { Suspense } from "react";
+import { Suspense, cache } from "react";
 import Link from "next/link";
 import { Plus, Upload } from "lucide-react";
 import { db } from "@/lib/db";
@@ -13,11 +13,21 @@ import { MANGA_STATUS_VALUES } from "@/lib/constants/enums";
 import { asEnum } from "@/lib/enum-params";
 import { LANGUAGE_VALUES } from "@/lib/constants/languages";
 
+// Every row, stats columns only (all columns pulled unbounded `notes` just for a few counters).
+// One query, once per request (`cache`), feeds both the header's count and the stats, so the shell
+// streams at once instead of waiting for a count first.
+const statsRows = cache(() =>
+  db.manga.findMany({ select: { status: true, chaptersRead: true, totalChapters: true, volumesRead: true, language: true, timesReread: true } }),
+);
+
+async function Total() {
+  return (await statsRows()).length;
+}
+
 interface PageProps { searchParams: Promise<{ status?: string; language?: string; q?: string }> }
 
 export default async function MangaPage({ searchParams }: PageProps) {
   const { status, language, q } = await searchParams;
-  const total = await db.manga.count();
 
   return (
     <div>
@@ -27,7 +37,7 @@ export default async function MangaPage({ searchParams }: PageProps) {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 lg:gap-0 mb-8">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 break-words">Manga</h1>
-          <p className="text-sm text-gray-500 mt-1">{total} manga in your library</p>
+          <p className="text-sm text-gray-500 mt-1"><Suspense fallback="…"><Total /></Suspense> manga in your library</p>
         </div>
         <div className="flex flex-wrap lg:flex-nowrap items-center sm:justify-end gap-2">
           <MirrorCoversButton apiPath="/api/manga/mirror-covers" />
@@ -48,10 +58,8 @@ export default async function MangaPage({ searchParams }: PageProps) {
 }
 
 async function MangaContent({ status, language, q }: { status?: string; language?: string; q?: string }) {
-  const [statsRows, filtered] = await Promise.all([
-    // Stats-only projection: fetching every column pulled unbounded `notes` for every
-    // row just to compute a handful of counters.
-    db.manga.findMany({ select: { status: true, chaptersRead: true, totalChapters: true, volumesRead: true, language: true, timesReread: true }, orderBy: { createdAt: "desc" } }),
+  const [stats, filtered] = await Promise.all([
+    statsRows(),
     db.manga.findMany({
       where: {
         ...(asEnum(status, MANGA_STATUS_VALUES) ? { status: asEnum(status, MANGA_STATUS_VALUES) } : {}),
@@ -73,7 +81,7 @@ async function MangaContent({ status, language, q }: { status?: string; language
 
   return (
     <>
-      <MangaStats manga={statsRows} />
+      <MangaStats manga={stats} />
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <p className="text-gray-400 text-lg font-medium">No manga found</p>

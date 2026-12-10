@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { Suspense } from "react";
+import { Suspense, cache } from "react";
 import Link from "next/link";
 import { Plus, Film, Globe } from "lucide-react";
 import { db } from "@/lib/db";
@@ -24,13 +24,27 @@ function count(n: number, one: string, many = `${one}s`) {
   return `${n} ${n === 1 ? one : many}`;
 }
 
+// Every row, stats columns only (all columns pulled unbounded `notes` just for a few counters).
+// One query, once per request (`cache`), feeds both the header's count and the stats, so the shell
+// streams at once and the grid's query runs beside this one rather than after it.
+const statsRows = cache(() =>
+  db.movie.findMany({ select: { status: true, runtime: true, timesRewatched: true } }),
+);
+
+async function Total() {
+  return count((await statsRows()).length, "movie");
+}
+
+async function Stats() {
+  return <MovieStats movies={await statsRows()} />;
+}
+
 interface PageProps {
   searchParams: Promise<{ status?: string; q?: string }>;
 }
 
 export default async function MoviesPage({ searchParams }: PageProps) {
   const { status, q } = await searchParams;
-  const total = await db.movie.count();
 
   return (
     <div>
@@ -39,7 +53,7 @@ export default async function MoviesPage({ searchParams }: PageProps) {
       <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-4 mb-8">
         <div className="min-w-0">
           <h1 className="text-2xl font-bold text-gray-900 break-words">Movies</h1>
-          <p className="text-sm text-gray-500 mt-1">{count(total, "movie")} in your library</p>
+          <p className="text-sm text-gray-500 mt-1"><Suspense fallback="…"><Total /></Suspense> in your library</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <MirrorCoversButton apiPath="/api/movies/mirror-covers" />
@@ -63,21 +77,15 @@ export default async function MoviesPage({ searchParams }: PageProps) {
   );
 }
 
-async function MovieContent({ status, q }: { status?: string; q?: string }) {
+function MovieContent({ status, q }: { status?: string; q?: string }) {
   const statusFilter = asEnum(status, MOVIE_STATUS_VALUES);
   // A filter searches the whole library, universes included — otherwise a film inside one
   // would be unfindable from here. Unfiltered, the page is the two buckets.
   const filtering = Boolean(statusFilter || q);
 
-  // Stats-only projection: fetching every column pulled unbounded `notes` for every
-  // row just to compute a handful of counters.
-  const statsRows = await db.movie.findMany({
-    select: { status: true, runtime: true, timesRewatched: true },
-  });
-
   return (
     <>
-      <MovieStats movies={statsRows} />
+      <Stats />
       {filtering ? <FilteredGrid statusFilter={statusFilter} q={q} /> : <Buckets />}
     </>
   );

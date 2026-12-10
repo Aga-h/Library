@@ -1,6 +1,7 @@
 // Database side of studying — modules, sessions and the XP they pay.
 // Server-only: it pulls in Prisma. Pure rules live in lib/study.ts.
 
+import { cache } from "react";
 import type { Stat } from "@prisma/client";
 import { db } from "@/lib/db";
 import { STATS } from "@/lib/stats";
@@ -21,14 +22,18 @@ export function listModules() {
 
 // ─── The running session ─────────────────────────────────────────────────────
 
-/** The session currently running, if any. Only ever one. */
-export function openSession() {
-  return db.studySession.findFirst({
+/**
+ * The session currently running, if any. Only ever one. Read once per page render (`cache`): the
+ * Study page, its totals and its week each ask, and it was three trips to the database. Outside a
+ * render (route handlers) `cache` doesn't memoize, so a write never reads a stale answer.
+ */
+export const openSession = cache(() =>
+  db.studySession.findFirst({
     where: { endedAt: null },
     orderBy: { startedAt: "desc" },
     include: { module: true },
-  });
-}
+  }),
+);
 
 export type StartResult =
   | { ok: true; session: { id: string } }

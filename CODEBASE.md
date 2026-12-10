@@ -16,6 +16,15 @@ These hold everywhere; breaking one is usually a bug.
 `export const dynamic = "force-dynamic"`. A production build must succeed with **no reachable
 database** — if it doesn't, a page is being prerendered that shouldn't be.
 
+**A round trip to the database is the unit of cost.** The functions run far from the database, so
+a page's time is how many trips it makes one after another, not how many queries. Read a page's
+parts side by side (`Promise.all`, or sibling async components, which React renders at once), and
+never let a header wait on a count the body is about to read anyway — the list pages read their
+stats once through React `cache()` for both. `include`s load in the same query as their parent
+(Prisma's `relationJoins`, on in `schema.prisma`); without it every level of nesting was one more
+trip. A value read by several parts of one render (`openSession`) is wrapped in `cache()`. The pool
+holds 10 connections, since a page beyond its size waits a trip for a free one.
+
 **Mutations go through route handlers,** not server actions. The client `fetch`es, then calls
 `router.refresh()`. Handlers are wrapped in `withErrors` (`lib/api-errors.ts`) so every failure
 path still returns JSON — a bare 500 with an HTML body makes clients throw inside `res.json()`.

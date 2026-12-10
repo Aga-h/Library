@@ -16,7 +16,11 @@ const pool =
   globalForDb.__libraryPool ??
   new Pool({
     connectionString: process.env.DATABASE_URL!,
-    max: 5,
+    // A page reads its parts side by side — the portal's day is twenty-odd queries — and every
+    // query beyond the pool's size waits a whole round trip for a free connection. Five made the
+    // portal five rounds deep. Ten per instance stays well inside Supabase's connection limits for
+    // one person's traffic.
+    max: 10,
     idleTimeoutMillis: 5_000,
     connectionTimeoutMillis: 5_000,
   });

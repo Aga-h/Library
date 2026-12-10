@@ -1,6 +1,6 @@
 export const dynamic = "force-dynamic";
 
-import { Suspense } from "react";
+import { Suspense, cache } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { db } from "@/lib/db";
@@ -13,11 +13,21 @@ import GridSkeleton from "@/components/ui/GridSkeleton";
 import { GAME_STATUS_VALUES, GAME_PLATFORM_VALUES } from "@/lib/constants/enums";
 import { asEnum } from "@/lib/enum-params";
 
+// Every row, stats columns only (all columns pulled unbounded `notes` just for a few counters).
+// One query, once per request (`cache`), feeds both the header's count and the stats, so the shell
+// streams at once instead of waiting for a count first.
+const statsRows = cache(() =>
+  db.game.findMany({ select: { status: true, hoursPlayed: true, achievementsUnlocked: true, achievementsTotal: true } }),
+);
+
+async function Total() {
+  return (await statsRows()).length;
+}
+
 interface PageProps { searchParams: Promise<{ status?: string; platform?: string; q?: string }> }
 
 export default async function GamesPage({ searchParams }: PageProps) {
   const { status, platform, q } = await searchParams;
-  const total = await db.game.count();
 
   return (
     // Phones: a column, so the stats can go after the results (see the stats component).
@@ -28,7 +38,7 @@ export default async function GamesPage({ searchParams }: PageProps) {
       <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-4 mb-8">
         <div className="min-w-0">
           <h1 className="text-2xl font-bold text-gray-900 break-words">Games</h1>
-          <p className="text-sm text-gray-500 mt-1">{total} games in your library</p>
+          <p className="text-sm text-gray-500 mt-1"><Suspense fallback="…"><Total /></Suspense> games in your library</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <MirrorCoversButton apiPath="/api/games/mirror-covers" />
@@ -47,10 +57,8 @@ export default async function GamesPage({ searchParams }: PageProps) {
 }
 
 async function GameContent({ status, platform, q }: { status?: string; platform?: string; q?: string }) {
-  const [statsRows, filtered] = await Promise.all([
-    // Stats-only projection: fetching every column pulled unbounded `notes` for every
-    // row just to compute a handful of counters.
-    db.game.findMany({ select: { status: true, hoursPlayed: true, achievementsUnlocked: true, achievementsTotal: true }, orderBy: { createdAt: "desc" } }),
+  const [stats, filtered] = await Promise.all([
+    statsRows(),
     db.game.findMany({
       where: {
         ...(asEnum(status, GAME_STATUS_VALUES) ? { status: asEnum(status, GAME_STATUS_VALUES) } : {}),
@@ -71,7 +79,7 @@ async function GameContent({ status, platform, q }: { status?: string; platform?
 
   return (
     <>
-      <GameStats games={statsRows} />
+      <GameStats games={stats} />
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <p className="text-gray-400 text-lg font-medium">No games found</p>
