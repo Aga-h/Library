@@ -117,7 +117,7 @@ These are defined on `:root[data-theme="softclub"]` in `app/themes.css`.
 | Token | Value | Role |
 |---|---|---|
 | `--sc-ink` | `#0e1a24` | Titles and strong text. Navy, never black |
-| `--sc-cyan` | `#2a96d4` | The cast: tabs, underlines, glows, label text, track washes |
+| `--sc-cyan` | `#2a96d4` | The cast: tabs, underlines, glows, label brackets, track washes. Too light for text |
 | `--sc-lime` | `#a9d22c` | The "on" light: title full stops, the active menu number, the `ver.2` tag, the target, "liked" |
 | `--sc-orange` | `#f2902e` | Sodium light: the header's fading dots, "didn't like". Use sparingly |
 
@@ -127,6 +127,7 @@ These are defined on `:root[data-theme="softclub"]` in `app/themes.css`.
 |---|---|
 | `#13283a` / `rgb(19 40 58)` | The navy roll sign: the active menu item, primary buttons, badges |
 | `#17609f` → `#2a96d4` | The brand smear, deep to bright |
+| `#17609f` | Small text in the cast's colour: label words, the `<level>` captions |
 | `#f4f8fb` | Text on navy |
 | `rgb(206 233 250 / 0.1–0.55)` | Panel film |
 | `rgb(244 250 253 / 0.97)` | Anything floating over the page: dialogs, dropdowns, the look menu |
@@ -178,17 +179,25 @@ Measured against gray-50 `#eaf3f8`, the lightest ground, and lavender `#c4d3ef`,
 |---|---|---|---|
 | `--sc-ink` | 15.7 | 11.7 | Passes everywhere |
 | gray-700 | 8.5 | 6.3 | Passes |
-| gray-600 (menu items) | 5.9 | 4.4 | Passes on light ground, borderline on lavender |
-| gray-500 (title readout) | 4.2 | 3.1 | **Below AA (4.5) for small text** |
-| `--sc-cyan` (labels) | 2.9 | 2.2 | **Fails for text.** Fine for glows, rules and tabs |
-| `#17609f` brand blue | 5.8 | 4.3 | The cyan to use for small text |
+| gray-600 (menu items, title readout) | 5.9 | 4.4 | Passes on light ground, borderline on lavender |
+| gray-500 | 4.2 | 3.1 | **Below AA (4.5) for small text** |
+| `#17609f` brand blue (label words) | 5.8 | 4.3 | The cyan to use for small text. Borderline on lavender |
+| `--sc-cyan` (label brackets) | 2.9 | 2.2 | **Fails for text.** Fine for glows, rules, tabs and brackets |
 | lime, orange | 1.6, 2.1 | — | Decoration only, never text |
 | `#f4f8fb` on navy | 14.1 | — | Passes |
 | ink on lime (`ver.2`) | 10.0 | — | Passes |
 
+**On the pages.** The real ground is the fixed sky seen through film, so it changes as a page
+scrolls. Measured on every page at 1180 and 390 wide (2026-12-10), against the average ground
+behind each piece of text at its darkest scroll position:
+
+- label words in `#17609f` pass AA in 418 of 441 places (median 5.1:1; in cyan, none passed)
+- title readouts in gray-600 pass in 137 of 168 (median 5.0:1; in gray-500, none passed)
+
+The misses sit over the darkest sky; §12 has them.
+
 **For new work:** small text you colour yourself goes in `#17609f` or darker, and `#2a96d4` is kept
-for light. The shared label and readout styles stay as they are until the owner decides on the fix
-in §12, so that one page doesn't mix two cyans.
+for light.
 
 ---
 
@@ -199,8 +208,8 @@ in §12, so that one page doesn't mix two cyans.
 | Titles (`h1`, `h2.text-2xl`, brand) | **Lexend Exa** | Weight 300, **lowercase**, tracking −0.045em, `--sc-ink`, ending in a **lime full stop** at 700: "books." |
 | The word under test, and the module on a running session (`h2` at `text-3xl`/`text-4xl`, `h3.text-2xl`) | Lexend Exa | The same title, with no lime full stop — a period would read as part of the word. On the navy session sign the ink is `#f4f8fb` |
 | Reading text | **Helvetica Neue / Helvetica**, falling back to Archivo | The house sans |
-| Labels (`.uppercase.tracking-wide`, and `.uppercase.tracking-wider`) | **Share Tech Mono** | Lowercase, weight 400, tracking 0.02em, wrapped in `<angle brackets>` at 60% opacity, like a release note. On a navy sign the words are `#f4f8fb`, not cyan |
-| The line under a title | Share Tech Mono | 0.8rem, grey: a technical readout |
+| Labels (`.uppercase.tracking-wide`, and `.uppercase.tracking-wider`) | **Share Tech Mono** | Lowercase, weight 400, tracking 0.02em, words in `#17609f`, wrapped in cyan `<angle brackets>` at 60% opacity, like a release note. On a navy sign the words and brackets are `#f4f8fb`; under a shop note's light, its lime or orange |
+| The line under a title | Share Tech Mono | 0.8rem, gray-600: a technical readout |
 | Big figures (`.text-2xl.font-bold`, and the same at `text-3xl` / `text-4xl`, including the expense amount) | **DotGothic16** | Weight 400, tracking 0.04em: an LED platform board. A word set as an `h2` is a title, not a figure |
 | Small codes (menu numbers, tags) | Share Tech Mono | 9–10px; menu numbers in cyan, the active one in lime |
 
@@ -474,10 +483,15 @@ Soft Club is softer, cooler, earthbound and urban.
 
 ### Known gaps
 
-- **Label and readout contrast.** The `<label>` text is cyan at 2.9:1 and the title readout is
-  gray-500 at 4.2:1, both under AA for small text. The fix would move label text to `#17609f` and
-  the readout to gray-600, keeping cyan for the brackets and glows. It is not done yet because it
-  changes the look, so the owner decides.
+- **Text over the darkest sky.** Label words are `#17609f` and title readouts gray-600 (owner,
+  2026-12-10), with the brackets and glows still cyan. Over the darkest sky they still fall a
+  little under AA: 23 label placements down to 3.7:1 (the portal's day label and the skin care
+  products table among them) and 31 readouts down to 4.2:1 (the top of a desktop screen). The shop notes'
+  liked and didn't-like labels are 3.0 to 3.7:1. One step darker would close it (labels `#13548c`,
+  readouts gray-700), but it shifts the look, so the owner decides.
+- **Secondary text.** `text-gray-500` (about 500 uses) is 4.2:1 at best and `text-gray-400` (about
+  290) 2.6:1. Darkening Soft Club's 400 and 500 in `scripts/theme-palettes.mjs` would fix every
+  one at once, but greys would get heavier everywhere, so the owner decides.
 
 ---
 

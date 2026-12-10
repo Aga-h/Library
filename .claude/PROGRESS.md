@@ -71,15 +71,18 @@ Optimisation pass, 2026-12-10 (on `claude/cool-dirac-nt2iix`):
   would keep them, but `attachDatabasePool` keeps the function alive that long (Vercel bills it):
   the owner's call. A flashcard answer is 7 trips (5 are its transaction); one SQL statement could
   make it 4 — only worth it if the database stays far away.
-- [ ] **Soft Club contrast** (owner, 2026-12-10: "3"): `<label>` text cyan → `#17609f`, title
-      readout gray-500 → gray-600, brackets and glows stay cyan (soft-club.md §12 Known gaps).
+- [x] **Soft Club contrast** (owner, 2026-12-10: "3"): label words cyan → `#17609f` (brackets and
+      glows stay cyan; navy signs and shop notes keep their own colour), title readout gray-500 →
+      gray-600. Measured on every page at 1180/390 against the real sky behind each one: labels
+      pass AA in 418/441 places (was 0), readouts 137/168 (was 0). soft-club.md §3 and §12 updated.
 - [ ] **Database status** (owner: "2"): the site lists the hand-run SQL updates its database is
       still missing (tables, columns, enum values the code expects), with the SQL to paste.
 - [ ] **Restore from a backup** (owner: "1"): the Backup section takes a backup file back. Default
       chosen: adds back every row the site doesn't have, changes and deletes nothing; a dry run
       shows what it would add first.
 - [ ] Later, with the owner: the Supabase project's region (`vercel.json` pins functions to Tokyo
-      `hnd1`) and DATABASE_URL's port (6543 or the session pooler's 5432).
+      `hnd1`) and DATABASE_URL's port (6543 or the session pooler's 5432). Soft Club: one step
+      darker for the last contrast misses, and the light secondary greys (soft-club.md §12).
 
 ## Blocked / needs the user
 
@@ -159,9 +162,6 @@ Optimisation pass, 2026-12-10 (on `claude/cool-dirac-nt2iix`):
   fails until the reset. Ask Google Cloud → Books API → Quotas for more, or use a separate key for
   testing. A search costs ~15–45 queries (2 pages + page-count lookups), opening editions ~5.
 
-- **Soft Club contrast (optional).** Should the cyan `<label>` text (2.9:1) and the grey title
-  readout (4.2:1) move to `#17609f` and gray-600 to pass AA? It changes the look slightly.
-  See `docs/design/soft-club.md` §12.
 - **Books: run `035-book-openlibrary.sql`, then `036-book-google-books.sql`, then
   `037-book-owned-kindle.sql`** in the Supabase SQL Editor NOW — the book pages error until
   035 has run; 036 adds `googleBooksId`; 037 adds `ownedKindle` (Kindle, separate from the

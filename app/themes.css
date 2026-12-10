@@ -212,21 +212,24 @@ h2.text-2xl,
   font-weight: 700;
 }
 /* Labels, including the later pages that used tracking-wider and so skipped this treatment.
- * Weight 400: a release note, not a bold eyebrow. On a navy sign the caption is the light ink,
- * since cyan on navy fails. */
+ * Weight 400: a release note, not a bold eyebrow. The words are the deep brand blue, since cyan is
+ * too light to read at this size (soft-club.md §3); the brackets keep the cyan. On a navy sign the
+ * caption is the light ink, since cyan on navy fails. */
 [data-theme="softclub"] :is(.uppercase.tracking-wide, .uppercase.tracking-wider) {
   text-transform: lowercase;
   letter-spacing: 0.02em;
   font-weight: 400;
-  color: var(--sc-cyan);
+  color: #17609f;
 }
 [data-theme="softclub"] :is(.uppercase.tracking-wide, .uppercase.tracking-wider)::before {
   content: "<";
   opacity: 0.6;
+  color: var(--sc-cyan);
 }
 [data-theme="softclub"] :is(.uppercase.tracking-wide, .uppercase.tracking-wider)::after {
   content: ">";
   opacity: 0.6;
+  color: var(--sc-cyan);
 }
 [data-theme="softclub"] :is(.uppercase.tracking-wide, .uppercase.tracking-wider):has(> svg)::before,
 [data-theme="softclub"] :is(.uppercase.tracking-wide, .uppercase.tracking-wider):has(> svg)::after {
@@ -247,20 +250,27 @@ h2.text-2xl,
 [data-theme="softclub"] p.font-semibold.tracking-wide:not(.uppercase)::before {
   content: "<";
   opacity: 0.6;
+  color: var(--sc-cyan);
 }
 [data-theme="softclub"] p.font-semibold.tracking-wide:not(.uppercase)::after {
   content: ">";
   opacity: 0.6;
+  color: var(--sc-cyan);
 }
 [data-theme="softclub"] .bg-gray-900 p.font-semibold.tracking-wide:not(.uppercase) {
   color: #f4f8fb;
+}
+/* On a navy sign, and under a shop note's light, the brackets go with the words. */
+[data-theme="softclub"] :is(.bg-gray-900, .shop-note) :is(.uppercase.tracking-wide, .uppercase.tracking-wider, p.font-semibold.tracking-wide)::before,
+[data-theme="softclub"] :is(.bg-gray-900, .shop-note) :is(.uppercase.tracking-wide, .uppercase.tracking-wider, p.font-semibold.tracking-wide)::after {
+  color: inherit;
 }
 /* The line under a page title is a technical readout. */
 [data-theme="softclub"] :is(h1, h2.text-2xl) + p {
   font-family: var(--theme-font-label);
   font-size: 0.8rem;
   letter-spacing: 0.01em;
-  color: var(--color-gray-500);
+  color: var(--color-gray-600);
 }
 /* Big numbers read out in LED dot-matrix, like a platform board (Ratty, T.M.Revolution).
  * text-2xl is the stat figure; text-3xl and text-4xl are the level, the score, the stopwatch
