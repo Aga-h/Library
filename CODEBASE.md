@@ -598,7 +598,9 @@ scriptable/             the phone widgets (Diet, Water) for the Scriptable app, 
 `npm test` runs plain node scripts over the pure modules — status derivation, date maths, the
 XP rule, the level curve, the vocabulary parser and question builder, the daily review, the
 report token, the Comic Vine, TMDB (film and TV), MyAnimeList (anime and manga) and Google Books (books) merge rules, the shopping
-rules (addresses, categories, line codes), the finance pots (carryover per source, balances), installment splits, and the meal plans' sums. `scripts/alias.mjs` teaches node the `@/` import alias, so a pure module can
+rules (addresses, categories, line codes), the finance pots (carryover per source, balances), installment splits, and the meal plans' sums. `scripts/run-tests.mjs` runs every `scripts/test-*.mjs`
+(a new file is picked up on its own; `npm test -- wash gpa` runs some), a few at a time, and prints a
+failing test's whole output. `scripts/alias.mjs` teaches node the `@/` import alias, so a pure module can
 import another the same way the app does. There is no browser test suite; UI and schema changes are verified by running the app
 against a throwaway Postgres and driving it, because the bugs that mattered here were only
 visible in the **database**, not on screen. The offline expense logger passed every browser
